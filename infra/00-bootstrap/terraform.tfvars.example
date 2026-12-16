@@ -1,6 +1,8 @@
 aws_region              = "ap-southeast-2"
 github_owner            = "MawinSkalet"
 github_repo             = "LiveOps-Sandbox"
+github_owner_id         = "178024917"
+github_repo_id          = "1499072312"
 state_bucket_name       = "liveops-sandbox-tfstate-replace-with-unique-id"
 deploy_environment_name = "aws-session-ap-southeast-2"
 create_oidc_provider    = true

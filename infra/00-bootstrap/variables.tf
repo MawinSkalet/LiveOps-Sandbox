@@ -16,6 +16,18 @@ variable "github_repo" {
   default     = "LiveOps-Sandbox"
 }
 
+variable "github_owner_id" {
+  description = "Immutable GitHub numeric owner ID for post-July-2026 OIDC sub claims (leave empty for legacy name-only format)."
+  type        = string
+  default     = "178024917"
+}
+
+variable "github_repo_id" {
+  description = "Immutable GitHub numeric repository ID for post-July-2026 OIDC sub claims (leave empty for legacy name-only format)."
+  type        = string
+  default     = "1499072312"
+}
+
 variable "state_bucket_name" {
   description = "Globally unique S3 bucket name for private Terraform remote state."
   type        = string

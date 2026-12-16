@@ -3,6 +3,11 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id = data.aws_caller_identity.current.account_id
   oidc_arn   = var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : var.existing_oidc_provider_arn
+  github_repo_subject = (
+    var.github_owner_id != "" && var.github_repo_id != ""
+    ? "${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
+    : "${var.github_owner}/${var.github_repo}"
+  )
 }
 
 resource "aws_kms_key" "tf_state" {
@@ -109,7 +114,7 @@ data "aws_iam_policy_document" "github_deploy_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_owner}/${var.github_repo}:environment:${var.deploy_environment_name}"]
+      values   = ["repo:${local.github_repo_subject}:environment:${var.deploy_environment_name}"]
     }
   }
 }
@@ -371,8 +376,8 @@ data "aws_iam_policy_document" "github_teardown_assume" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_owner}/${var.github_repo}:environment:${var.deploy_environment_name}",
-        "repo:${var.github_owner}/${var.github_repo}:ref:refs/heads/main",
+        "repo:${local.github_repo_subject}:environment:${var.deploy_environment_name}",
+        "repo:${local.github_repo_subject}:ref:refs/heads/main",
       ]
     }
   }

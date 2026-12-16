@@ -33,6 +33,7 @@ jobs:
     environment: aws-session-ap-southeast-2
     env:
       AWS_REGION: ap-southeast-2
+      AWS_STS_REGIONAL_ENDPOINTS: regional
       SESSION_ID: ${{ inputs.session_id }}
     steps:
       - name: Validate manual safety inputs
