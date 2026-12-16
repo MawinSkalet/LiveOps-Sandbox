@@ -1,0 +1,81 @@
+.PHONY: help check-prereqs k6-version test-api local-up local-digests local-smoke local-down
+
+.DEFAULT_GOAL := help
+
+ifeq ($(OS),Windows_NT)
+PWSH := powershell -NoProfile -ExecutionPolicy Bypass
+
+help:
+	@echo LiveOps Sandbox - Local Development Targets
+	@echo   make check-prereqs  Verify local tools and Docker k6 image
+	@echo   make k6-version     Run containerized k6 version check
+	@echo   make test-api       Run Go unit tests for apps/demo-api
+	@echo   make local-up       Build and start local stable and candidate containers
+	@echo   make local-digests  Inspect image digests for local stable and candidate builds
+	@echo   make local-smoke    Run k6 smoke tests against local containers
+	@echo   make local-down     Stop and clean up local containers
+
+check-prereqs:
+	$(PWSH) -File scripts/check-prereqs.ps1
+
+k6-version:
+	$(PWSH) -File scripts/local-dev.ps1 -Action k6-version
+
+test-api:
+	$(PWSH) -File scripts/local-dev.ps1 -Action test-api
+
+local-up:
+	$(PWSH) -File scripts/local-dev.ps1 -Action up
+
+local-digests:
+	$(PWSH) -File scripts/local-dev.ps1 -Action digests
+
+local-smoke:
+	$(PWSH) -File scripts/local-dev.ps1 -Action smoke
+
+local-down:
+	$(PWSH) -File scripts/local-dev.ps1 -Action down
+
+else
+
+help:
+	@echo "LiveOps Sandbox - Local Development Targets"
+	@echo "  make check-prereqs  Verify local tools and Docker k6 image"
+	@echo "  make k6-version     Run containerized k6 version check"
+	@echo "  make test-api       Run Go unit tests for apps/demo-api"
+	@echo "  make local-up       Build and start local stable and candidate containers"
+	@echo "  make local-digests  Inspect image digests for local stable and candidate builds"
+	@echo "  make local-smoke    Run k6 smoke tests against local containers"
+	@echo "  make local-down     Stop and clean up local containers"
+
+check-prereqs:
+	@git --version
+	@docker --version
+	@docker compose version
+	@docker run --rm grafana/k6:latest version
+	@go version
+	@node --version
+	@npm --version
+	@terraform version | head -n 1
+
+k6-version:
+	docker run --rm grafana/k6:latest version
+
+test-api:
+	cd apps/demo-api && go test -v ./...
+
+local-up:
+	GIT_COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo dev-local) docker compose -f docker-compose.local.yml up --build -d
+
+local-digests:
+	@docker image inspect liveops-demo-api:v1.0.0-stable --format '{{index .RepoTags 0}} | ID={{.Id}} | Arch={{.Os}}/{{.Architecture}}'
+	@docker image inspect liveops-demo-api:v1.1.0-candidate --format '{{index .RepoTags 0}} | ID={{.Id}} | Arch={{.Os}}/{{.Architecture}}'
+
+local-smoke:
+	docker run --rm -i -e "BASE_URL=$${SMOKE_STABLE_URL:-http://host.docker.internal:8081}" -e "OPERATOR_TEST_TOKEN=$${OPERATOR_TEST_TOKEN:-local-dev-operator-token}" grafana/k6:latest run - < tests/k6/smoke.js
+	docker run --rm -i -e "BASE_URL=$${SMOKE_CANDIDATE_URL:-http://host.docker.internal:8082}" -e "OPERATOR_TEST_TOKEN=$${OPERATOR_TEST_TOKEN:-local-dev-operator-token}" grafana/k6:latest run - < tests/k6/smoke.js
+
+local-down:
+	docker compose -f docker-compose.local.yml down --remove-orphans
+
+endif

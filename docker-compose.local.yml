@@ -1,0 +1,40 @@
+services:
+  demo-api-stable:
+    image: liveops-demo-api:v1.0.0-stable
+    container_name: liveops-demo-api-stable
+    build:
+      context: ./apps/demo-api
+      dockerfile: Dockerfile
+      args:
+        RELEASE_VERSION: v1.0.0-stable
+        RELEASE_CHANNEL: stable
+        GIT_COMMIT: ${GIT_COMMIT:-dev-local}
+        FAULT_INJECTION_ENABLED: "false"
+    ports:
+      - "${DEMO_API_STABLE_PORT:-8081}:8080"
+    environment:
+      PORT: "8080"
+      RUNTIME_ENV: local
+      OPERATOR_TEST_HEADER: ${OPERATOR_TEST_HEADER:-X-LiveOps-Fault-Mode}
+      OPERATOR_TEST_TOKEN: ${OPERATOR_TEST_TOKEN:-local-dev-operator-token}
+      CORS_ALLOWED_ORIGIN: "*"
+
+  demo-api-candidate:
+    image: liveops-demo-api:v1.1.0-candidate
+    container_name: liveops-demo-api-candidate
+    build:
+      context: ./apps/demo-api
+      dockerfile: Dockerfile
+      args:
+        RELEASE_VERSION: v1.1.0-candidate
+        RELEASE_CHANNEL: candidate
+        GIT_COMMIT: ${GIT_COMMIT:-dev-local}
+        FAULT_INJECTION_ENABLED: "true"
+    ports:
+      - "${DEMO_API_CANDIDATE_PORT:-8082}:8080"
+    environment:
+      PORT: "8080"
+      RUNTIME_ENV: local
+      OPERATOR_TEST_HEADER: ${OPERATOR_TEST_HEADER:-X-LiveOps-Fault-Mode}
+      OPERATOR_TEST_TOKEN: ${OPERATOR_TEST_TOKEN:-local-dev-operator-token}
+      CORS_ALLOWED_ORIGIN: "*"
