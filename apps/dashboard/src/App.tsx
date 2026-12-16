@@ -1,0 +1,138 @@
+import { useEffect, useState } from 'react';
+import {
+  fetchStaticJson,
+  sendInvalidCheckout,
+  sendOperatorFaultProbe,
+  sendPublicCheckout,
+  sendSpoofedFaultCheckout,
+} from './lib/api';
+import { summarizeSamples } from './lib/metrics';
+import type {
+  CheckoutSample,
+  CiStatusDocument,
+  GitOpsStatusDocument,
+  RecordedEvidence,
+  RuntimeMode,
+  TargetRevision,
+} from './lib/types';
+import { HeaderBar } from './components/HeaderBar';
+import { MetricsStrip } from './components/MetricsStrip';
+import { PublicCheckoutPanel } from './components/PublicCheckoutPanel';
+import { OperatorControlPanel } from './components/OperatorControlPanel';
+import { TelemetryPanel } from './components/TelemetryPanel';
+import { CiGatesPanel } from './components/CiGatesPanel';
+import { GitOpsPanel } from './components/GitOpsPanel';
+
+export function App() {
+  const initialMode: RuntimeMode =
+    import.meta.env.VITE_RUNTIME_MODE === 'local' ? 'local' : 'offline';
+
+  const [mode, setMode] = useState<RuntimeMode>(initialMode);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [target, setTarget] = useState<TargetRevision>('stable');
+  const [quantity, setQuantity] = useState<number>(2);
+  const [operatorToken, setOperatorToken] = useState<string>(
+    import.meta.env.VITE_OPERATOR_TEST_TOKEN || '',
+  );
+  const [samples, setSamples] = useState<CheckoutSample[]>([]);
+  const [busy, setBusy] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [recorded, setRecorded] = useState<RecordedEvidence | null>(null);
+  const [ciStatus, setCiStatus] = useState<CiStatusDocument | null>(null);
+  const [gitops, setGitops] = useState<GitOpsStatusDocument | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchStaticJson<RecordedEvidence>('./data/recorded-evidence.json').catch(() => null),
+      fetchStaticJson<CiStatusDocument>('./data/ci-status.json').catch(() => null),
+      fetchStaticJson<GitOpsStatusDocument>('./data/gitops-status.json').catch(() => null),
+    ]).then(([rec, ci, go]) => {
+      if (!active) return;
+      if (rec) setRecorded(rec);
+      if (ci) setCiStatus(ci);
+      if (go) setGitops(go);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const summary = summarizeSamples(samples);
+  const lastSample = samples.length > 0 ? samples[samples.length - 1] : null;
+
+  async function runAction(action: () => Promise<CheckoutSample>) {
+    setBusy(true);
+    setErrorMsg(null);
+    try {
+      const sample = await action();
+      setSamples((prev) => [...prev, sample]);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Request failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="app-container">
+      <HeaderBar
+        mode={mode}
+        onModeChange={(nextMode) => {
+          setErrorMsg(null);
+          setMode(nextMode);
+        }}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        commitLabel={recorded ? recorded.commit : 'local'}
+      />
+
+      <MetricsStrip mode={mode} summary={summary} recorded={recorded} />
+
+      <section className="workspace-grid">
+        <PublicCheckoutPanel
+          mode={mode}
+          target={target}
+          onTargetChange={setTarget}
+          quantity={quantity}
+          onQuantityChange={setQuantity}
+          busy={busy}
+          errorMsg={errorMsg}
+          lastSample={lastSample}
+          recorded={recorded}
+          onSendCheckout={() => runAction(() => sendPublicCheckout(mode, target, quantity))}
+          onSendInvalid={() => runAction(() => sendInvalidCheckout(mode, target))}
+        />
+
+        <OperatorControlPanel
+          mode={mode}
+          target={target}
+          operatorToken={operatorToken}
+          onOperatorTokenChange={setOperatorToken}
+          busy={busy}
+          sampleCount={samples.length}
+          onProbeFault={(probeTarget) =>
+            runAction(() => sendOperatorFaultProbe(mode, probeTarget, quantity, operatorToken))
+          }
+          onTestSpoofedPublic={() => runAction(() => sendSpoofedFaultCheckout(mode, target, quantity))}
+          onClearSamples={() => {
+            setSamples([]);
+            setErrorMsg(null);
+          }}
+        />
+      </section>
+
+      <TelemetryPanel mode={mode} samples={samples} />
+
+      <CiGatesPanel ciStatus={ciStatus} />
+
+      <GitOpsPanel gitops={gitops} />
+    </div>
+  );
+}
+export default App;

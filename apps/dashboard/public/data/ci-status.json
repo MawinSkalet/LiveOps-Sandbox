@@ -1,0 +1,34 @@
+{
+  "status_source": "local-baseline",
+  "pending_github_actions": true,
+  "current": {
+    "run_id": 0,
+    "commit": "21dac15",
+    "branch": "main",
+    "conclusion": "success",
+    "release_blocked": false,
+    "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions",
+    "updated_utc": "2026-12-16T13:05:07Z",
+    "gates": [
+      { "name": "Go Test (Local Container)", "status": "pass" },
+      { "name": "k6 Smoke (Stable & Candidate)", "status": "pass" },
+      { "name": "GitHub Actions Cloud Run", "status": "skipped" }
+    ]
+  },
+  "reference_blocked_example": {
+    "run_id": 0,
+    "commit": "example-pr",
+    "branch": "pr-demo-secret-leak",
+    "conclusion": "failure",
+    "release_blocked": true,
+    "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions",
+    "updated_utc": "2026-12-16T12:25:00Z",
+    "gates": [
+      { "name": "Go Test", "status": "pass" },
+      { "name": "Dashboard Check", "status": "pass" },
+      { "name": "Gitleaks", "status": "fail" },
+      { "name": "Terraform & Trivy Config", "status": "pass" },
+      { "name": "Docker Build & Trivy Image", "status": "skipped" }
+    ]
+  }
+}

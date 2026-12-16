@@ -1,0 +1,220 @@
+name: CI Quality & Security Gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go-test:
+    name: Go Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: apps/demo-api/go.mod
+
+      - name: Vet and test demo-api
+        working-directory: apps/demo-api
+        run: |
+          go vet ./...
+          go test -race -v ./...
+
+  dashboard-check:
+    name: Dashboard Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/dashboard
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: apps/dashboard
+        run: npm run typecheck
+
+      - name: Unit and component tests
+        working-directory: apps/dashboard
+        run: npm test
+
+      - name: Production build
+        working-directory: apps/dashboard
+        run: npm run build
+
+  gitleaks:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install and run Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: v8.24.2
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION#v}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          chmod +x gitleaks
+          ./gitleaks git --redact --verbose
+          rm -f gitleaks gitleaks.tar.gz
+
+  terraform-scan:
+    name: Terraform Validate & Trivy IaC Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Validate Terraform roots when present
+        run: |
+          tf_files=$(find infra -name '*.tf' 2>/dev/null || true)
+          if [ -z "$tf_files" ]; then
+            echo "No .tf files found under infra/ yet; skipping terraform validate until Phase 1C."
+            exit 0
+          fi
+          for dir in $(find infra -name '*.tf' -exec dirname {} \; | sort -u); do
+            echo "Validating Terraform root: $dir"
+            terraform -chdir="$dir" init -backend=false
+            terraform -chdir="$dir" validate
+          done
+
+      - name: Scan IaC and Dockerfiles with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: config
+          scan-ref: .
+          skip-dirs: apps/dashboard/node_modules,apps/dashboard/dist
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+  docker-build-and-trivy:
+    name: Docker Build & Trivy Image Scan
+    needs: [go-test, gitleaks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build single-architecture Linux images (no registry push)
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          docker build --platform linux/amd64 \
+            --build-arg RELEASE_VERSION=v1.0.0-stable \
+            --build-arg RELEASE_CHANNEL=stable \
+            --build-arg GIT_COMMIT="${SHORT_SHA}" \
+            --build-arg FAULT_INJECTION_ENABLED=false \
+            -t liveops-demo-api:ci-stable \
+            ./apps/demo-api
+
+          docker build --platform linux/amd64 \
+            --build-arg RELEASE_VERSION=v1.1.0-candidate \
+            --build-arg RELEASE_CHANNEL=candidate \
+            --build-arg GIT_COMMIT="${SHORT_SHA}" \
+            --build-arg FAULT_INJECTION_ENABLED=true \
+            -t liveops-demo-api:ci-candidate \
+            ./apps/demo-api
+
+      - name: Scan stable image with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: liveops-demo-api:ci-stable
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+  ci-status-summary:
+    name: Sanitized CI Status Summary
+    if: always()
+    needs: [go-test, dashboard-check, gitleaks, terraform-scan, docker-build-and-trivy]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate sanitized ci-status.json
+        id: build_status
+        env:
+          RES_GO: ${{ needs.go-test.result }}
+          RES_DASH: ${{ needs.dashboard-check.result }}
+          RES_LEAKS: ${{ needs.gitleaks.result }}
+          RES_TF: ${{ needs.terraform-scan.result }}
+          RES_DOCKER: ${{ needs.docker-build-and-trivy.result }}
+        run: |
+          map_status() {
+            case "$1" in
+              success) echo "pass" ;;
+              skipped) echo "skipped" ;;
+              *) echo "fail" ;;
+            esac
+          }
+
+          GO_STATUS=$(map_status "$RES_GO")
+          DASH_STATUS=$(map_status "$RES_DASH")
+          LEAKS_STATUS=$(map_status "$RES_LEAKS")
+          TF_STATUS=$(map_status "$RES_TF")
+          DOCKER_STATUS=$(map_status "$RES_DOCKER")
+
+          BRANCH_NAME="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          WORKFLOW_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          node scripts/build-ci-status.mjs \
+            --out ci-status.json \
+            --run-id "${GITHUB_RUN_ID}" \
+            --commit "${GITHUB_SHA::7}" \
+            --branch "${BRANCH_NAME}" \
+            --workflow-url "${WORKFLOW_URL}" \
+            --gate "Go Test=${GO_STATUS}" \
+            --gate "Dashboard Check=${DASH_STATUS}" \
+            --gate "Gitleaks=${LEAKS_STATUS}" \
+            --gate "Terraform & Trivy Config=${TF_STATUS}" \
+            --gate "Docker Build & Trivy Image=${DOCKER_STATUS}" >> "$GITHUB_STEP_SUMMARY"
+
+          BLOCKED=$(node -e "const d = require('./ci-status.json'); console.log(String(d.release_blocked));")
+          echo "release_blocked=${BLOCKED}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ci-status.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-status
+          path: ci-status.json
+          if-no-files-found: error
+
+      - name: Fail job when any required gate failed
+        if: steps.build_status.outputs.release_blocked == 'true'
+        run: |
+          echo "Release blocked: one or more CI/DevSecOps gates failed."
+          exit 1

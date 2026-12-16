@@ -1,0 +1,19 @@
+{
+  "cluster_mode": "sleeping",
+  "desired": {
+    "git_commit": "21dac15",
+    "path": "gitops/apps/demo-api",
+    "image_digest": "sha256:c4983e8500fc8da190ed9188a26c42943d6352b5ec01ec409f958f4d48e42ed2",
+    "replicas": 2
+  },
+  "live": {
+    "sync_status": "Unknown",
+    "health_status": "Sleeping",
+    "image_digest": "none",
+    "replicas": 0,
+    "drift_detected": false
+  },
+  "last_sync_utc": "unavailable",
+  "self_heal_events": [],
+  "note": "Scheduled for Phase 2A local kind rehearsal; AWS EKS remains off by default for THB 0 FinOps."
+}

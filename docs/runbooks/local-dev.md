@@ -117,6 +117,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/local-dev.ps1 -Actio
 docker compose -f docker-compose.local.yml down --remove-orphans
 ```
 
+### Run Dashboard (`apps/dashboard`)
+
+Install frontend dependencies once, then verify typecheck/tests/build or start the Vite dev server alongside `make local-up`:
+
+```powershell
+# First-time install
+cd apps/dashboard; npm install; cd ../..
+
+# Typecheck, Vitest unit/component tests, and production Vite build
+make dashboard-test
+
+# Start local Vite dev server (defaults to http://localhost:5173)
+make dashboard-dev
+```
+
+When testing **Local Live** mode in the dashboard, make sure `make local-up` is running (`:8081` stable, `:8082` candidate) and use `local-dev-operator-token` as the local operator test token unless overridden in `.env`.
+
 ## 6. Windows-Specific Notes
 
 - **Container-to-host networking:** Inside the `grafana/k6:latest` container, reach services bound to Windows localhost ports via `http://host.docker.internal:8081` and `http://host.docker.internal:8082` (not `localhost`).

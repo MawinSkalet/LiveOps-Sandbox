@@ -1,0 +1,29 @@
+{
+  "run_id": "local-phase1a-20261216T130507Z",
+  "environment": "Local (Docker Desktop)",
+  "commit": "1bb0329",
+  "captured_utc": "2026-12-16T13:05:07Z",
+  "aws_session_status": "not_yet_run",
+  "aws_active_resources": 0,
+  "cash_charged_thb": 0,
+  "images": {
+    "stable": {
+      "tag": "liveops-demo-api:v1.0.0-stable",
+      "digest": "sha256:c4983e8500fc8da190ed9188a26c42943d6352b5ec01ec409f958f4d48e42ed2",
+      "failure_capable": false
+    },
+    "candidate": {
+      "tag": "liveops-demo-api:v1.1.0-candidate",
+      "digest": "sha256:9413350579de2807f01dbaf4631c44d6a9955d6343c094b450a6274f37dc1c6b",
+      "failure_capable": true
+    }
+  },
+  "smoke_summary": {
+    "tool": "grafana/k6:latest",
+    "stable_checks_passed": 19,
+    "stable_checks_total": 19,
+    "candidate_checks_passed": 19,
+    "candidate_checks_total": 19
+  },
+  "notes": "Only local Phase 1A verification has run. Live AWS Lambda session is scheduled for Phase 1D."
+}

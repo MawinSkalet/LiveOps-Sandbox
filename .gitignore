@@ -41,6 +41,7 @@ coverage.*
 node_modules/
 apps/dashboard/dist/
 apps/dashboard/.vite/
+*.tsbuildinfo
 
 # OS and editor metadata
 .DS_Store

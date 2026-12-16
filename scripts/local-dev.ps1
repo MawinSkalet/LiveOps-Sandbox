@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('up', 'smoke', 'down', 'k6-version', 'test-api', 'digests')]
+    [ValidateSet('up', 'smoke', 'down', 'k6-version', 'test-api', 'digests', 'dashboard-test', 'dashboard-dev')]
     [string]$Action
 )
 
@@ -8,6 +8,7 @@ $ErrorActionPreference = 'Continue'
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $ComposeFile = Join-Path $RepoRoot 'docker-compose.local.yml'
 $DemoApiDir = Join-Path $RepoRoot 'apps\demo-api'
+$DashboardDir = Join-Path $RepoRoot 'apps\dashboard'
 $K6SmokeScript = Join-Path $RepoRoot 'tests\k6\smoke.js'
 
 function Wait-ReadyEndpoint {
@@ -118,5 +119,35 @@ switch ($Action) {
         }
         docker compose -f $ComposeFile down --remove-orphans
         exit $LASTEXITCODE
+    }
+    'dashboard-test' {
+        if (-not (Test-Path (Join-Path $DashboardDir 'package.json'))) {
+            Write-Output 'apps/dashboard/package.json not found.'
+            exit 1
+        }
+        Push-Location $DashboardDir
+        try {
+            npm run typecheck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm test
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm run build
+            exit $LASTEXITCODE
+        } finally {
+            Pop-Location
+        }
+    }
+    'dashboard-dev' {
+        if (-not (Test-Path (Join-Path $DashboardDir 'package.json'))) {
+            Write-Output 'apps/dashboard/package.json not found.'
+            exit 1
+        }
+        Push-Location $DashboardDir
+        try {
+            npm run dev
+            exit $LASTEXITCODE
+        } finally {
+            Pop-Location
+        }
     }
 }

@@ -1,4 +1,4 @@
-.PHONY: help check-prereqs k6-version test-api local-up local-digests local-smoke local-down
+.PHONY: help check-prereqs k6-version test-api local-up local-digests local-smoke local-down dashboard-test dashboard-dev
 
 .DEFAULT_GOAL := help
 
@@ -14,6 +14,8 @@ help:
 	@echo   make local-digests  Inspect image digests for local stable and candidate builds
 	@echo   make local-smoke    Run k6 smoke tests against local containers
 	@echo   make local-down     Stop and clean up local containers
+	@echo   make dashboard-test Run typecheck, unit tests, and Vite build in apps/dashboard
+	@echo   make dashboard-dev  Start Vite dev server for apps/dashboard
 
 check-prereqs:
 	$(PWSH) -File scripts/check-prereqs.ps1
@@ -36,6 +38,12 @@ local-smoke:
 local-down:
 	$(PWSH) -File scripts/local-dev.ps1 -Action down
 
+dashboard-test:
+	$(PWSH) -File scripts/local-dev.ps1 -Action dashboard-test
+
+dashboard-dev:
+	$(PWSH) -File scripts/local-dev.ps1 -Action dashboard-dev
+
 else
 
 help:
@@ -47,6 +55,8 @@ help:
 	@echo "  make local-digests  Inspect image digests for local stable and candidate builds"
 	@echo "  make local-smoke    Run k6 smoke tests against local containers"
 	@echo "  make local-down     Stop and clean up local containers"
+	@echo "  make dashboard-test Run typecheck, unit tests, and Vite build in apps/dashboard"
+	@echo "  make dashboard-dev  Start Vite dev server for apps/dashboard"
 
 check-prereqs:
 	@git --version
@@ -77,5 +87,11 @@ local-smoke:
 
 local-down:
 	docker compose -f docker-compose.local.yml down --remove-orphans
+
+dashboard-test:
+	cd apps/dashboard && npm run typecheck && npm test && npm run build
+
+dashboard-dev:
+	cd apps/dashboard && npm run dev
 
 endif
