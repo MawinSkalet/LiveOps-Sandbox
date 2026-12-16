@@ -105,6 +105,7 @@ jobs:
           BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
+          echo "SHORT_SHA=${SHORT_SHA}" >> "$GITHUB_ENV"
           docker build --platform linux/amd64 \
             --provenance=false --sbom=false \
             --build-arg RELEASE_VERSION=v1.0.0-stable \
@@ -123,13 +124,23 @@ jobs:
             -t "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}" \
             ./apps/demo-api
 
-      - name: Scan built stable and candidate images with Trivy
-        run: |
-          SHORT_SHA="${GITHUB_SHA::7}"
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest \
-            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${ECR_URL}:v1.0.0-stable-${SHORT_SHA}"
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest \
-            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}"
+      - name: Scan stable image with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: "${{ env.ECR_URL }}:v1.0.0-stable-${{ env.SHORT_SHA }}"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Scan candidate image with Trivy
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: "${{ env.ECR_URL }}:v1.1.0-candidate-${{ env.SHORT_SHA }}"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
 
       - name: Authenticate Docker to ECR and push immutable images
         run: |

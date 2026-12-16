@@ -170,6 +170,13 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "ec2:DescribeNetworkInterfaces",
       "ec2:DescribeTags",
       "apigateway:GET",
+      "logs:DescribeLogGroups",
+      "logs:DescribeResourcePolicies",
+      "logs:GetLogDelivery",
+      "logs:ListLogDeliveries",
+      "cloudwatch:DescribeAlarms",
+      "ecs:DescribeClusters",
+      "ecs:DescribeTaskDefinition",
       "tag:GetResources",
     ]
     resources = ["*"]
@@ -292,6 +299,12 @@ data "aws_iam_policy_document" "github_deploy_policy" {
       "apigateway:PATCH",
       "apigateway:PUT",
       "apigateway:DELETE",
+      "ecs:RegisterTaskDefinition",
+      "ecs:DeregisterTaskDefinition",
+      "logs:CreateLogDelivery",
+      "logs:UpdateLogDelivery",
+      "logs:DeleteLogDelivery",
+      "logs:PutResourcePolicy",
       "cognito-idp:CreateUserPool",
       "cognito-idp:DeleteUserPool",
       "cognito-idp:DescribeUserPool",
@@ -426,6 +439,7 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "ecs:ListTasks",
       "ecs:DescribeTasks",
       "ecs:DescribeClusters",
+      "ecs:DescribeTaskDefinition",
       "lambda:ListFunctions",
       "apigateway:GET",
       "ecr:DescribeRepositories",
@@ -442,6 +456,9 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "ec2:DescribeInstances",
       "ec2:DescribeTags",
       "logs:DescribeLogGroups",
+      "logs:DescribeResourcePolicies",
+      "logs:GetLogDelivery",
+      "logs:ListLogDeliveries",
       "cloudwatch:DescribeAlarms",
     ]
     resources = ["*"]
@@ -518,6 +535,10 @@ data "aws_iam_policy_document" "github_teardown_policy" {
     effect = "Allow"
     actions = [
       "apigateway:DELETE",
+      "ecs:DeregisterTaskDefinition",
+      "logs:DeleteLogDelivery",
+      "logs:PutResourcePolicy",
+      "logs:DeleteResourcePolicy",
       "cognito-idp:DeleteUserPool",
       "cognito-idp:DeleteUserPoolClient",
       "cognito-idp:DeleteGroup",
