@@ -349,12 +349,26 @@ $aliasInfo = Invoke-AwsJson -Args @('lambda', 'get-alias', '--region', $Region, 
 $stableVersion = [string]$aliasInfo.FunctionVersion
 
 $ecrImages = Invoke-AwsJson -Args @('ecr', 'describe-images', '--region', $Region, '--repository-name', $ecrRepo)
-$stableImgDetail = $ecrImages.imageDetails | Where-Object { ($_.imageTags -join ',') -match 'v1\.0\.0-stable-' } | Select-Object -First 1
-$candidateImgDetail = $ecrImages.imageDetails | Where-Object { ($_.imageTags -join ',') -match 'v1\.1\.0-candidate-' } | Select-Object -First 1
-if (-not $stableImgDetail -or -not $candidateImgDetail) {
-    throw "Could not find both stable and candidate images in ECR repository '$ecrRepo'."
+$stableImgDetail = $ecrImages.imageDetails |
+    Where-Object { ($_.imageTags -join ',') -match 'v1\.0\.0-stable-' } |
+    Sort-Object imagePushedAt -Descending |
+    Select-Object -First 1
+$candidateImgDetail = $ecrImages.imageDetails |
+    Where-Object { ($_.imageTags -join ',') -match 'v1\.1\.0-candidate-' } |
+    Sort-Object imagePushedAt -Descending |
+    Select-Object -First 1
+
+$stableFnInfo = Invoke-AwsJson -Args @('lambda', 'get-function', '--region', $Region, '--function-name', $lambdaFn, '--qualifier', $stableVersion)
+$stableDigest = ''
+if (([string]$stableFnInfo.Code.ImageUri) -match '@(sha256:[a-f0-9]+)$') {
+    $stableDigest = $Matches[1]
+} elseif ($stableImgDetail) {
+    $stableDigest = [string]$stableImgDetail.imageDigest
 }
-$stableDigest = [string]$stableImgDetail.imageDigest
+
+if ([string]::IsNullOrWhiteSpace($stableDigest) -or -not $candidateImgDetail) {
+    throw "Could not resolve both stable and candidate digests in repository '$ecrRepo'."
+}
 $candidateDigest = [string]$candidateImgDetail.imageDigest
 
 $versionsList = Invoke-AwsJson -Args @('lambda', 'list-versions-by-function', '--region', $Region, '--function-name', $lambdaFn)
