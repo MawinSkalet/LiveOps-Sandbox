@@ -14,18 +14,48 @@ echo "LiveOps Sandbox AWS Teardown Inventory Check"
 echo "Region: ${AWS_REGION} | SessionId: ${SESSION_ID}"
 echo "============================================================"
 
-# 1. Tag-based check across supported AWS services
+# 1. Tag-based check across supported AWS services (ignoring non-billable PendingDeletion / INACTIVE / already-deleted tag cache entries)
 TAGGED=$(aws resourcegroupstaggingapi get-resources \
   --region "${AWS_REGION}" \
   --tag-filters "Key=SessionId,Values=${SESSION_ID}" \
   --query 'ResourceTagMappingList[].ResourceARN' \
   --output text || true)
 
+ACTIVE_TAGGED=""
 if [ -n "${TAGGED}" ] && [ "${TAGGED}" != "None" ]; then
-  echo "LEFTOVER [Tags]: ${TAGGED}"
+  for arn in ${TAGGED}; do
+    case "${arn}" in
+      arn:aws:kms:*:key/*)
+        KMS_STATE=$(aws kms describe-key --region "${AWS_REGION}" --key-id "${arn}" --query 'KeyMetadata.KeyState' --output text 2>/dev/null || echo "UNKNOWN")
+        if [ "${KMS_STATE}" = "PendingDeletion" ]; then
+          echo "OK [Tags/KMS]: ${arn} is PendingDeletion (non-billable mandatory wait)"
+          continue
+        fi
+        ;;
+      arn:aws:ecs:*:task-definition/*)
+        TASK_STATUS=$(aws ecs describe-task-definition --region "${AWS_REGION}" --task-definition "${arn}" --query 'taskDefinition.status' --output text 2>/dev/null || echo "UNKNOWN")
+        if [ "${TASK_STATUS}" = "INACTIVE" ] || [ "${TASK_STATUS}" = "DELETE_IN_PROGRESS" ]; then
+          echo "OK [Tags/ECS]: ${arn} is ${TASK_STATUS} (non-billable deregistered revision)"
+          continue
+        fi
+        ;;
+      arn:aws:cognito-idp:*:userpool/*)
+        POOL_ID="${arn##*/}"
+        if ! aws cognito-idp describe-user-pool --region "${AWS_REGION}" --user-pool-id "${POOL_ID}" >/dev/null 2>&1; then
+          echo "OK [Tags/Cognito]: ${arn} is already deleted (stale tag index)"
+          continue
+        fi
+        ;;
+    esac
+    ACTIVE_TAGGED="${ACTIVE_TAGGED}${ACTIVE_TAGGED:+ }${arn}"
+  done
+fi
+
+if [ -n "${ACTIVE_TAGGED}" ]; then
+  echo "LEFTOVER [Tags]: ${ACTIVE_TAGGED}"
   LEFTOVERS=$((LEFTOVERS + 1))
 else
-  echo "OK [Tags]: 0 resources tagged with SessionId=${SESSION_ID}"
+  echo "OK [Tags]: 0 active resources tagged with SessionId=${SESSION_ID}"
 fi
 
 # 2. Running ECS tasks
@@ -147,6 +177,20 @@ if [ -n "${LOG_GROUPS}" ] && [ "${LOG_GROUPS}" != "None" ]; then
   LEFTOVERS=$((LEFTOVERS + 1))
 else
   echo "OK [CloudWatch Logs]: 0 log groups for ${SESSION_ID}"
+fi
+
+# 9. Cognito User Pools
+POOLS=$(aws cognito-idp list-user-pools \
+  --region "${AWS_REGION}" \
+  --max-results 60 \
+  --query "UserPools[?contains(Name, '${SESSION_ID}') && starts_with(Name, 'liveops-')].Id" \
+  --output text || true)
+
+if [ -n "${POOLS}" ] && [ "${POOLS}" != "None" ]; then
+  echo "LEFTOVER [Cognito]: ${POOLS}"
+  LEFTOVERS=$((LEFTOVERS + 1))
+else
+  echo "OK [Cognito]: 0 user pools for ${SESSION_ID}"
 fi
 
 echo "============================================================"

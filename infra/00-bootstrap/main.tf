@@ -460,6 +460,8 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "apigateway:GET",
       "ecr:DescribeRepositories",
       "dynamodb:ListTables",
+      "ec2:DescribeAvailabilityZones",
+      "ec2:DescribeNetworkInterfaces",
       "ec2:DescribeVpcs",
       "ec2:DescribeVpcAttribute",
       "ec2:DescribeSubnets",
@@ -477,6 +479,7 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "logs:GetLogDelivery",
       "logs:ListLogDeliveries",
       "cloudwatch:DescribeAlarms",
+      "cognito-idp:ListUserPools",
     ]
     resources = ["*"]
   }
@@ -495,6 +498,7 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "ecr:BatchDeleteImage",
       "ecr:ListImages",
       "ecr:GetLifecyclePolicy",
+      "ecr:DescribeImages",
       "ecr:DeleteLifecyclePolicy",
       "ecr:ListTagsForResource",
       "ecr:UntagResource",
@@ -517,6 +521,7 @@ data "aws_iam_policy_document" "github_teardown_policy" {
       "dynamodb:ListTagsOfResource",
       "dynamodb:UntagResource",
       "logs:DeleteLogGroup",
+      "logs:DisassociateKmsKey",
       "logs:ListTagsForResource",
       "logs:ListTagsLogGroup",
       "logs:UntagResource",
@@ -560,9 +565,11 @@ data "aws_iam_policy_document" "github_teardown_policy" {
     effect = "Allow"
     actions = [
       "apigateway:DELETE",
+      "apigateway:PATCH",
       "apigateway:TagResource",
       "apigateway:UntagResource",
       "ecs:DeregisterTaskDefinition",
+      "ecs:DeleteTaskDefinitions",
       "logs:DeleteLogDelivery",
       "logs:PutResourcePolicy",
       "logs:DeleteResourcePolicy",

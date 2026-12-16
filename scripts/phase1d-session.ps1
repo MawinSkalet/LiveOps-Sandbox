@@ -182,12 +182,20 @@ function New-RandomPassword {
 
 function Invoke-AwsJson {
     param([Parameter(Mandatory = $true)][string[]]$Args)
-    $out = & aws @Args --output json 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $msg = ($out | ForEach-Object { $_.ToString() }) -join "`n"
-        throw "AWS CLI failed (exit $LASTEXITCODE) for 'aws $($Args[0]) $($Args[1])': $msg"
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & aws @Args --output json 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
     }
-    $text = ($out | ForEach-Object { $_.ToString() }) -join "`n"
+    if ($exitCode -ne 0) {
+        $msg = ($out | ForEach-Object { $_.ToString() }) -join "`n"
+        throw "AWS CLI failed (exit $exitCode) for 'aws $($Args[0]) $($Args[1])': $msg"
+    }
+    $stdoutLines = $out | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }
+    $text = ($stdoutLines | ForEach-Object { $_.ToString() }) -join "`n"
     if ([string]::IsNullOrWhiteSpace($text)) {
         return $null
     }
@@ -233,12 +241,20 @@ function Invoke-CurlRequest {
 
         [System.IO.File]::WriteAllText($cfgFile, ($cfgLines -join "`n") + "`n", $utf8NoBom)
 
-        $meta = & curl.exe -K $cfgFile -w '%{http_code}|%{time_total}' 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            throw "curl.exe failed ($LASTEXITCODE) calling $Method $Url`: $meta"
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            $meta = & curl.exe -K $cfgFile -w '%{http_code}|%{time_total}' 2>&1
+            $curlExit = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $prevEap
+        }
+        if ($curlExit -ne 0) {
+            throw "curl.exe failed ($curlExit) calling $Method $Url`: $meta"
         }
 
-        $metaParts = ($meta | Select-Object -Last 1).ToString().Trim().Split('|')
+        $metaStdout = $meta | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }
+        $metaParts = ($metaStdout | Select-Object -Last 1).ToString().Trim().Split('|')
         $statusCode = [int]$metaParts[0]
         $durationMs = [Math]::Round([double]$metaParts[1] * 1000.0, 2)
 
@@ -315,8 +331,15 @@ Write-Host "Account Plan: $($freePlan.accountPlanType) / $($freePlan.accountPlan
 
 # Ensure AWS CLI has process credentials (export if aws login profile is active)
 if ([string]::IsNullOrWhiteSpace($env:AWS_ACCESS_KEY_ID)) {
-    $exportedRaw = & aws configure export-credentials --format process 2>$null
-    if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($exportedRaw)) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $exportedRaw = & aws configure export-credentials --format process 2>$null
+        $exportExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prevEap
+    }
+    if ($exportExit -eq 0 -and -not [string]::IsNullOrWhiteSpace($exportedRaw)) {
         $credsObj = $exportedRaw | ConvertFrom-Json
         $env:AWS_ACCESS_KEY_ID = $credsObj.AccessKeyId
         $env:AWS_SECRET_ACCESS_KEY = $credsObj.SecretAccessKey
@@ -444,8 +467,15 @@ $clientId = [string]$clientObj.ClientId
 $operatorEmail = "operator-$SessionId@liveops.local"
 $operatorPassword = New-RandomPassword
 
-$null = & aws cognito-idp admin-get-user --region $Region --user-pool-id $poolId --username $operatorEmail --output json 2>$null
-if ($LASTEXITCODE -ne 0) {
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $null = & aws cognito-idp admin-get-user --region $Region --user-pool-id $poolId --username $operatorEmail --output json 2>$null
+    $getUserExit = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $prevEap
+}
+if ($getUserExit -ne 0) {
     $null = Invoke-AwsJson -Args @(
         'cognito-idp', 'admin-create-user',
         '--region', $Region,
@@ -567,13 +597,19 @@ $canaryWeightUtc = [DateTimeOffset]::UtcNow
 Start-Sleep -Seconds 3
 
 $k6Script = Get-Content -Raw (Join-Path $repoRoot 'tests\k6\aws-canary.js')
-$k6OutputLines = $k6Script | & docker run --rm -i `
-    -e "BASE_URL=$apiEndpoint" `
-    -e "K6_RPS=$CanaryRps" `
-    -e "K6_DURATION_SEC=$CanaryDurationSec" `
-    -e 'K6_MAX_VUS=10' `
-    grafana/k6:latest run - 2>&1
-$k6Exit = $LASTEXITCODE
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+    $k6OutputLines = $k6Script | & docker run --rm -i `
+        -e "BASE_URL=$apiEndpoint" `
+        -e "K6_RPS=$CanaryRps" `
+        -e "K6_DURATION_SEC=$CanaryDurationSec" `
+        -e 'K6_MAX_VUS=10' `
+        grafana/k6:latest run - 2>&1
+    $k6Exit = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $prevEap
+}
 $k6Text = ($k6OutputLines | ForEach-Object { $_.ToString() }) -join "`n"
 $k6Clean = ($k6Text -replace '\x1B\[[0-9;]*[A-Za-z]', '')
 Write-Host $k6Clean
