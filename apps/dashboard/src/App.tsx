@@ -6,6 +6,16 @@ import {
   sendPublicCheckout,
   sendSpoofedFaultCheckout,
 } from './lib/api';
+import {
+  fetchControlStatus,
+  shiftControlTraffic,
+  startControlLoadTest,
+  stopControlLoadTest,
+  testControlUnauthorized,
+  triggerControlRollback,
+  type ControlActionResult,
+  type ControlStatusSnapshot,
+} from './lib/controlApi';
 import { summarizeSamples } from './lib/metrics';
 import type {
   CheckoutSample,
@@ -34,9 +44,16 @@ export function App() {
   const [operatorToken, setOperatorToken] = useState<string>(
     import.meta.env.VITE_OPERATOR_TEST_TOKEN || '',
   );
+  const [controlToken, setControlToken] = useState<string>(
+    import.meta.env.VITE_CONTROL_BEARER_TOKEN || '',
+  );
   const [samples, setSamples] = useState<CheckoutSample[]>([]);
   const [busy, setBusy] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [controlStatus, setControlStatus] = useState<ControlStatusSnapshot | null>(null);
+  const [controlResult, setControlResult] = useState<ControlActionResult | null>(null);
+  const [controlError, setControlError] = useState<string | null>(null);
 
   const [recorded, setRecorded] = useState<RecordedEvidence | null>(null);
   const [ciStatus, setCiStatus] = useState<CiStatusDocument | null>(null);
@@ -79,12 +96,45 @@ export function App() {
     }
   }
 
+  async function refreshControl() {
+    setBusy(true);
+    setControlError(null);
+    try {
+      const status = await fetchControlStatus(mode);
+      setControlStatus(status);
+    } catch (err) {
+      setControlError(err instanceof Error ? err.message : 'Failed to reach control-api');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runControlMutation(action: () => Promise<ControlActionResult>) {
+    setBusy(true);
+    setControlError(null);
+    try {
+      const res = await action();
+      setControlResult(res);
+      try {
+        const status = await fetchControlStatus(mode);
+        setControlStatus(status);
+      } catch {
+        // Ignore secondary status refresh error when primary result already arrived.
+      }
+    } catch (err) {
+      setControlError(err instanceof Error ? err.message : 'Control request failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="app-container">
       <HeaderBar
         mode={mode}
         onModeChange={(nextMode) => {
           setErrorMsg(null);
+          setControlError(null);
           setMode(nextMode);
         }}
         theme={theme}
@@ -114,6 +164,11 @@ export function App() {
           target={target}
           operatorToken={operatorToken}
           onOperatorTokenChange={setOperatorToken}
+          controlToken={controlToken}
+          onControlTokenChange={setControlToken}
+          controlStatus={controlStatus}
+          controlResult={controlResult}
+          controlError={controlError}
           busy={busy}
           sampleCount={samples.length}
           onProbeFault={(probeTarget) =>
@@ -124,6 +179,12 @@ export function App() {
             setSamples([]);
             setErrorMsg(null);
           }}
+          onRefreshControlStatus={refreshControl}
+          onShiftCanary={() => runControlMutation(() => shiftControlTraffic(mode, controlToken, 10))}
+          onRollback={() => runControlMutation(() => triggerControlRollback(mode, controlToken))}
+          onStartLoadTest={() => runControlMutation(() => startControlLoadTest(mode, controlToken))}
+          onStopLoadTest={() => runControlMutation(() => stopControlLoadTest(mode, controlToken))}
+          onTestUnauthorized={() => runControlMutation(() => testControlUnauthorized(mode))}
         />
       </section>
 

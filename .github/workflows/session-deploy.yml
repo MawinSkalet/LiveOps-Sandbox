@@ -1,0 +1,204 @@
+name: AWS Ephemeral Session Deploy (Protected)
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: "Lowercase session ID (4-32 chars, e.g. demo01)"
+        required: true
+        type: string
+      max_duration_minutes:
+        description: "Planned session window in minutes (max 90)"
+        required: true
+        default: "60"
+        type: string
+      confirm_free_plan_checked:
+        description: "Confirm AWS account is on an active Free plan with remaining credits"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: aws-session-${{ inputs.session_id }}
+  cancel-in-progress: false
+
+jobs:
+  deploy-session:
+    name: Deploy Ephemeral Serverless Session
+    runs-on: ubuntu-latest
+    environment: aws-session-ap-southeast-7
+    env:
+      AWS_REGION: ap-southeast-7
+      SESSION_ID: ${{ inputs.session_id }}
+    steps:
+      - name: Validate manual safety inputs
+        run: |
+          if [ "${{ inputs.confirm_free_plan_checked }}" != "true" ]; then
+            echo "ERROR: confirm_free_plan_checked must be true before provisioning AWS resources."
+            exit 1
+          fi
+          if ! [[ "${SESSION_ID}" =~ ^[a-z0-9-]{4,32}$ ]]; then
+            echo "ERROR: session_id must match ^[a-z0-9-]{4,32}$"
+            exit 1
+          fi
+          DUR="${{ inputs.max_duration_minutes }}"
+          if ! [[ "${DUR}" =~ ^[0-9]+$ ]] || [ "${DUR}" -lt 15 ] || [ "${DUR}" -gt 90 ]; then
+            echo "ERROR: max_duration_minutes must be between 15 and 90"
+            exit 1
+          fi
+          EXPIRES_UTC=$(date -u -d "+${DUR} minutes" +"%Y-%m-%dT%H:%M:%SZ")
+          echo "EXPIRES_AT_UTC=${EXPIRES_UTC}" >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure short-lived AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: liveops-deploy-${{ inputs.session_id }}
+
+      - name: Verify AWS Free Plan and active status before provisioning
+        run: |
+          PLAN_JSON=$(aws freetier get-account-plan-state --output json)
+          PLAN_TYPE=$(echo "${PLAN_JSON}" | node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.accountPlanType || '');")
+          PLAN_STATUS=$(echo "${PLAN_JSON}" | node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.accountPlanStatus || '');")
+          echo "Detected accountPlanType=${PLAN_TYPE}, accountPlanStatus=${PLAN_STATUS}"
+          if [ "${PLAN_TYPE}" != "FREE" ] || [ "${PLAN_STATUS}" != "ACTIVE" ]; then
+            echo "BLOCKED: Account must be FREE and ACTIVE before deploying session resources."
+            exit 1
+          fi
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Initialize Terraform backend for 01-foundation
+        working-directory: infra/01-foundation
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=liveops-sandbox/01-foundation/${SESSION_ID}.tfstate" \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="encrypt=true"
+
+      - name: Stage 1 Terraform Apply (ECR Repository Only)
+        working-directory: infra/01-foundation
+        run: |
+          terraform apply -auto-approve \
+            -var="aws_region=${AWS_REGION}" \
+            -var="session_id=${SESSION_ID}" \
+            -var="expires_at_utc=${EXPIRES_AT_UTC}" \
+            -var="enable_runtime=false"
+          ECR_URL=$(terraform output -raw ecr_repository_url)
+          echo "ECR_URL=${ECR_URL}" >> "$GITHUB_ENV"
+
+      - name: Build single-architecture stable and candidate images
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          docker build --platform linux/amd64 \
+            --build-arg RELEASE_VERSION=v1.0.0-stable \
+            --build-arg RELEASE_CHANNEL=stable \
+            --build-arg GIT_COMMIT="${SHORT_SHA}" \
+            --build-arg FAULT_INJECTION_ENABLED=false \
+            -t "${ECR_URL}:v1.0.0-stable-${SHORT_SHA}" \
+            ./apps/demo-api
+
+          docker build --platform linux/amd64 \
+            --build-arg RELEASE_VERSION=v1.1.0-candidate \
+            --build-arg RELEASE_CHANNEL=candidate \
+            --build-arg GIT_COMMIT="${SHORT_SHA}" \
+            --build-arg FAULT_INJECTION_ENABLED=true \
+            -t "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}" \
+            ./apps/demo-api
+
+      - name: Scan images with Trivy before pushing to ECR
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image
+          image-ref: "${{ env.ECR_URL }}:v1.0.0-stable-${{ github.sha }}"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+        if: false
+
+      - name: Scan built stable and candidate images with Trivy
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${ECR_URL}:v1.0.0-stable-${SHORT_SHA}"
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasecurity/trivy:latest \
+            image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}"
+
+      - name: Authenticate Docker to ECR and push immutable images
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          ECR_REGISTRY="${ECR_URL%%/*}"
+          aws ecr get-login-password --region "${AWS_REGION}" | docker login --username AWS --password-stdin "${ECR_REGISTRY}"
+          docker push "${ECR_URL}:v1.0.0-stable-${SHORT_SHA}"
+          docker push "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}"
+
+          STABLE_DIGEST=$(aws ecr describe-images --region "${AWS_REGION}" --repository-name "liveops-demo-api-${SESSION_ID}" --image-ids "imageTag=v1.0.0-stable-${SHORT_SHA}" --query 'imageDetails[0].imageDigest' --output text)
+          CANDIDATE_DIGEST=$(aws ecr describe-images --region "${AWS_REGION}" --repository-name "liveops-demo-api-${SESSION_ID}" --image-ids "imageTag=v1.1.0-candidate-${SHORT_SHA}" --query 'imageDetails[0].imageDigest' --output text)
+          echo "STABLE_IMAGE_URI=${ECR_URL}@${STABLE_DIGEST}" >> "$GITHUB_ENV"
+          echo "CANDIDATE_IMAGE_URI=${ECR_URL}@${CANDIDATE_DIGEST}" >> "$GITHUB_ENV"
+          echo "STABLE_DIGEST=${STABLE_DIGEST}" >> "$GITHUB_ENV"
+          echo "CANDIDATE_DIGEST=${CANDIDATE_DIGEST}" >> "$GITHUB_ENV"
+
+      - name: Stage 2 Terraform Apply (Lambda 100% Stable, APIGW, Cognito, DynamoDB, Fargate)
+        working-directory: infra/01-foundation
+        run: |
+          OP_TOKEN=$(openssl rand -hex 16)
+          echo "::add-mask::${OP_TOKEN}"
+          terraform apply -auto-approve \
+            -var="aws_region=${AWS_REGION}" \
+            -var="session_id=${SESSION_ID}" \
+            -var="expires_at_utc=${EXPIRES_AT_UTC}" \
+            -var="enable_runtime=true" \
+            -var="stable_image_uri=${STABLE_IMAGE_URI}" \
+            -var="operator_test_token=${OP_TOKEN}" \
+            -var="cors_allowed_origin=http://localhost:5173"
+
+          echo "API_ENDPOINT=$(terraform output -raw api_endpoint)" >> "$GITHUB_ENV"
+          echo "LAMBDA_FN=$(terraform output -raw lambda_function_name)" >> "$GITHUB_ENV"
+
+      - name: Publish candidate Lambda version at 0% traffic (keep live alias 100% stable)
+        run: |
+          STABLE_VERSION=$(aws lambda get-alias --region "${AWS_REGION}" --function-name "${LAMBDA_FN}" --name live --query 'FunctionVersion' --output text)
+          CANDIDATE_VERSION=$(aws lambda update-function-code \
+            --region "${AWS_REGION}" \
+            --function-name "${LAMBDA_FN}" \
+            --image-uri "${CANDIDATE_IMAGE_URI}" \
+            --publish \
+            --query 'Version' \
+            --output text)
+          aws lambda wait function-updated-v2 --region "${AWS_REGION}" --function-name "${LAMBDA_FN}"
+
+          cat > session-manifest.json <<EOF
+          {
+            "session_id": "${SESSION_ID}",
+            "region": "${AWS_REGION}",
+            "planned_end_utc": "${EXPIRES_AT_UTC}",
+            "commit": "${GITHUB_SHA::7}",
+            "api_endpoint": "${API_ENDPOINT}",
+            "lambda_function_name": "${LAMBDA_FN}",
+            "stable_version": "${STABLE_VERSION}",
+            "candidate_version": "${CANDIDATE_VERSION}",
+            "stable_digest": "${STABLE_DIGEST}",
+            "candidate_digest": "${CANDIDATE_DIGEST}"
+          }
+          EOF
+          cat session-manifest.json
+
+      - name: Upload sanitized session manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-manifest-${{ inputs.session_id }}
+          path: session-manifest.json
+          if-no-files-found: error

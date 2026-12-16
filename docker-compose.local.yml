@@ -38,3 +38,17 @@ services:
       OPERATOR_TEST_HEADER: ${OPERATOR_TEST_HEADER:-X-LiveOps-Fault-Mode}
       OPERATOR_TEST_TOKEN: ${OPERATOR_TEST_TOKEN:-local-dev-operator-token}
       CORS_ALLOWED_ORIGIN: "*"
+
+  control-api:
+    image: liveops-control-api:local
+    container_name: liveops-control-api
+    build:
+      context: ./apps/control-api
+      dockerfile: Dockerfile
+    ports:
+      - "${CONTROL_API_PORT:-8083}:8083"
+    environment:
+      PORT: "8083"
+      CONTROL_MODE: local
+      OPERATOR_BEARER_TOKEN: ${OPERATOR_BEARER_TOKEN:-local-dev-control-token}
+      CORS_ALLOWED_ORIGIN: "*"

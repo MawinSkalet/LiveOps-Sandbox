@@ -28,11 +28,10 @@ jobs:
           go-version: '1.27.x'
           cache-dependency-path: apps/demo-api/go.mod
 
-      - name: Vet and test demo-api
-        working-directory: apps/demo-api
+      - name: Vet and test demo-api and control-api
         run: |
-          go vet ./...
-          go test -race -v ./...
+          (cd apps/demo-api && go vet ./... && go test -race -v ./...)
+          (cd apps/control-api && go vet ./... && go test -race -v ./...)
 
   dashboard-check:
     name: Dashboard Typecheck, Test & Build
@@ -141,6 +140,10 @@ jobs:
             --build-arg FAULT_INJECTION_ENABLED=true \
             -t liveops-demo-api:ci-candidate \
             ./apps/demo-api
+
+          docker build --platform linux/amd64 \
+            -t liveops-control-api:ci \
+            ./apps/control-api
 
       - name: Scan stable image with Trivy
         uses: aquasecurity/trivy-action@0.35.0

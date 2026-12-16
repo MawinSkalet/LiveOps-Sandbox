@@ -132,7 +132,24 @@ make dashboard-test
 make dashboard-dev
 ```
 
-When testing **Local Live** mode in the dashboard, make sure `make local-up` is running (`:8081` stable, `:8082` candidate) and use `local-dev-operator-token` as the local operator test token unless overridden in `.env`.
+When testing **Local Live** mode in the dashboard, make sure `make local-up` is running (`:8081` stable, `:8082` candidate, `:8083` `control-api`), enter `local-dev-operator-token` for fault probes, and enter `local-dev-control-token` for `control-api` traffic/load-test mutations unless overridden in `.env`.
+
+### Phase 1C Control Plane, Terraform Validation & Offline Rehearsal
+
+```powershell
+# Run Go unit tests for apps/control-api
+make test-control
+
+# Check Terraform formatting, backend-free init, and validate both 00-bootstrap and 01-foundation
+make tf-validate
+
+# Rehearse unauthorized 401, bounded start 202, duplicate lock 409, rollback 200, stop 200, and cooldown 429
+make local-up
+make local-rehearsal
+make local-down
+```
+
+See [the AWS Session & Recovery Runbook](aws-session-and-recovery.md) for deployment order and interrupted-workflow recovery steps.
 
 ## 6. Windows-Specific Notes
 

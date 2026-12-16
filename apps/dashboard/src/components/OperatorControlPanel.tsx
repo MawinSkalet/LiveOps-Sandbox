@@ -1,3 +1,4 @@
+import type { ControlActionResult, ControlStatusSnapshot } from '../lib/controlApi';
 import type { RuntimeMode, TargetRevision } from '../lib/types';
 
 interface OperatorControlPanelProps {
@@ -5,10 +6,21 @@ interface OperatorControlPanelProps {
   target: TargetRevision;
   operatorToken: string;
   onOperatorTokenChange: (token: string) => void;
+  controlToken: string;
+  onControlTokenChange: (token: string) => void;
+  controlStatus: ControlStatusSnapshot | null;
+  controlResult: ControlActionResult | null;
+  controlError: string | null;
   busy: boolean;
   onProbeFault: (probeTarget: TargetRevision) => void;
   onTestSpoofedPublic: () => void;
   onClearSamples: () => void;
+  onRefreshControlStatus: () => void;
+  onShiftCanary: () => void;
+  onRollback: () => void;
+  onStartLoadTest: () => void;
+  onStopLoadTest: () => void;
+  onTestUnauthorized: () => void;
   sampleCount: number;
 }
 
@@ -17,10 +29,21 @@ export function OperatorControlPanel({
   target,
   operatorToken,
   onOperatorTokenChange,
+  controlToken,
+  onControlTokenChange,
+  controlStatus,
+  controlResult,
+  controlError,
   busy,
   onProbeFault,
   onTestSpoofedPublic,
   onClearSamples,
+  onRefreshControlStatus,
+  onShiftCanary,
+  onRollback,
+  onStartLoadTest,
+  onStopLoadTest,
+  onTestUnauthorized,
   sampleCount,
 }: OperatorControlPanelProps) {
   return (
@@ -41,13 +64,13 @@ export function OperatorControlPanel({
       {mode === 'offline' ? (
         <div className="empty-state">
           Operator fault probes, traffic shifting, and load tests are disabled while AWS is offline.
-          Switch to <strong>Local Live</strong> to test the local candidate fault boundary.
+          Switch to <strong>Local Live</strong> to test the local candidate fault boundary and <code className="mono">apps/control-api</code>.
         </div>
       ) : (
         <div>
           <div className="field-group">
             <label htmlFor="operator-token-input" className="field-label">
-              Local Operator Test Token (<code className="mono">X-LiveOps-Test-Token</code>)
+              Fault Probe Header Token (<code className="mono">X-LiveOps-Test-Token</code>)
             </label>
             <input
               id="operator-token-input"
@@ -79,27 +102,81 @@ export function OperatorControlPanel({
           </div>
 
           <div className="button-row">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={onTestSpoofedPublic}
-            >
+            <button type="button" disabled={busy} onClick={onTestSpoofedPublic}>
               Test Spoofed Public Header on {target} (200)
             </button>
-            <button
-              type="button"
-              disabled={busy || sampleCount === 0}
-              onClick={onClearSamples}
-            >
+            <button type="button" disabled={busy || sampleCount === 0} onClick={onClearSamples}>
               Clear Samples ({sampleCount})
             </button>
           </div>
 
-          <div className="sub-box mono" style={{ fontSize: '12px', marginBottom: 0 }}>
-            <div style={{ fontWeight: 700, marginBottom: '4px' }}>Phase 1C/1D AWS Guardrails (Pending)</div>
-            <div style={{ color: 'var(--text-muted)' }}>
-              AWS Lambda weighted alias shifting (10%/50%/100%), Cognito MFA + JWT validation, and bounded ECS Fargate k6 triggers (20 RPS, 90s, 5m DynamoDB cooldown) connect via <code className="mono">apps/control-api</code> in Phase 1C.
+          <div className="sub-box" style={{ marginBottom: 0 }}>
+            <div className="panel-head" style={{ marginBottom: '8px' }}>
+              <span className="mono" style={{ fontSize: '12.5px', fontWeight: 700 }}>
+                Control Plane (apps/control-api :8083)
+              </span>
+              <button type="button" disabled={busy} onClick={onRefreshControlStatus}>
+                Refresh Status
+              </button>
             </div>
+
+            <div className="field-group" style={{ marginBottom: '8px' }}>
+              <label htmlFor="control-bearer-input" className="field-label">
+                Control Bearer Token (<code className="mono">Authorization: Bearer ...</code>)
+              </label>
+              <input
+                id="control-bearer-input"
+                type="password"
+                className="text-input"
+                placeholder="Enter local-dev-control-token"
+                value={controlToken}
+                onChange={(e) => onControlTokenChange(e.target.value)}
+              />
+            </div>
+
+            <div className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+              {controlStatus ? (
+                <div>
+                  Weight: {controlStatus.configured_weights.stable_pct}% / {controlStatus.configured_weights.candidate_pct}% · Lock:{' '}
+                  {controlStatus.active_job ? `Running (${controlStatus.active_job.job_id})` : 'Idle'} · Cooldown:{' '}
+                  {controlStatus.cooldown_remaining_sec > 0 ? `${controlStatus.cooldown_remaining_sec}s` : 'Ready'} · Daily Runs:{' '}
+                  {controlStatus.daily_runs_used}/{controlStatus.daily_runs_limit}
+                </div>
+              ) : (
+                <div>Status not queried yet (start stack via <code className="mono">make local-up</code> and click Refresh Status).</div>
+              )}
+            </div>
+
+            <div className="button-row" style={{ marginBottom: '8px' }}>
+              <button type="button" disabled={busy} onClick={onShiftCanary}>
+                Shift 90/10 Canary
+              </button>
+              <button type="button" className="btn-success" disabled={busy} onClick={onRollback}>
+                Rollback -&gt; 100% Stable
+              </button>
+              <button type="button" className="btn-primary" disabled={busy} onClick={onStartLoadTest}>
+                Start Bounded k6 (20 RPS / 90s)
+              </button>
+              <button type="button" className="btn-danger" disabled={busy} onClick={onStopLoadTest}>
+                Emergency Stop
+              </button>
+              <button type="button" disabled={busy} onClick={onTestUnauthorized}>
+                Test Unauthorized (401)
+              </button>
+            </div>
+
+            {controlError && <div className="error-banner mono" style={{ marginBottom: 0 }}>{controlError}</div>}
+
+            {controlResult && (
+              <div
+                className={`${controlResult.httpStatus >= 400 ? 'error-banner' : 'notice-banner'} mono`}
+                style={{ marginBottom: 0 }}
+              >
+                HTTP {controlResult.httpStatus} ·{' '}
+                {String(controlResult.body.error_code ?? controlResult.body.status ?? 'ok')}
+                {controlResult.body.message ? ` — ${String(controlResult.body.message)}` : ''}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -1,0 +1,9 @@
+aws_region          = "ap-southeast-7"
+session_id          = "demo01"
+expires_at_utc      = "2026-12-16T15:00:00Z"
+enable_runtime      = false
+stable_image_uri    = ""
+cors_allowed_origin = "http://localhost:5173"
+k6_rps              = 20
+k6_duration_sec     = 90
+k6_max_vus          = 10

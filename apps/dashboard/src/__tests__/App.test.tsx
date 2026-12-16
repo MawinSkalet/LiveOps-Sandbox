@@ -87,9 +87,11 @@ const MOCK_GITOPS: GitOpsStatusDocument = {
 
 describe('LiveOps Sandbox Dashboard', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
+  let loadStartAttempts: number;
 
   beforeEach(() => {
-    fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    loadStartAttempts = 0;
+    fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.endsWith('recorded-evidence.json')) {
         return new Response(JSON.stringify(MOCK_RECORDED), { status: 200 });
@@ -127,6 +129,68 @@ describe('LiveOps Sandbox Dashboard', () => {
           },
         );
       }
+      if (url === 'http://localhost:8083/control/status') {
+        return new Response(
+          JSON.stringify({
+            mode: 'local',
+            configured_weights: { stable_pct: 100, candidate_pct: 0, updated_utc: '2026-12-16T14:00:00Z' },
+            active_job:
+              loadStartAttempts > 0
+                ? {
+                    job_id: 'k6_mock01',
+                    rps: 20,
+                    duration_sec: 90,
+                    max_vus: 10,
+                    started_utc: '2026-12-16T14:00:00Z',
+                    expected_end_utc: '2026-12-16T14:01:30Z',
+                    watchdog_deadline_utc: '2026-12-16T14:03:00Z',
+                  }
+                : null,
+            cooldown_remaining_sec: 0,
+            daily_runs_used: loadStartAttempts > 0 ? 1 : 0,
+            daily_runs_limit: 10,
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === 'http://localhost:8083/control/traffic') {
+        const headers = (init?.headers ?? {}) as Record<string, string>;
+        if (!headers.Authorization) {
+          return new Response(
+            JSON.stringify({
+              error_code: 'UNAUTHORIZED',
+              message: 'missing or invalid bearer token',
+            }),
+            { status: 401 },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            status: 'updated',
+            configured_weights: { stable_pct: 90, candidate_pct: 10, updated_utc: '2026-12-16T14:00:00Z' },
+          }),
+          { status: 200 },
+        );
+      }
+      if (url === 'http://localhost:8083/control/load-test/start') {
+        loadStartAttempts += 1;
+        if (loadStartAttempts > 1) {
+          return new Response(
+            JSON.stringify({
+              error_code: 'JOB_ALREADY_RUNNING',
+              message: 'a bounded load test job is already running',
+            }),
+            { status: 409 },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            status: 'started',
+            job: { job_id: 'k6_mock01', rps: 20, duration_sec: 90, max_vus: 10 },
+          }),
+          { status: 202 },
+        );
+      }
       throw new Error(`Unexpected fetch URL in test: ${url}`);
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -137,7 +201,7 @@ describe('LiveOps Sandbox Dashboard', () => {
     vi.unstubAllGlobals();
   });
 
-  it('starts in Offline mode with zero AWS/local API requests and displays recorded evidence', async () => {
+  it('starts in Offline mode with zero AWS/local API/control requests and displays recorded evidence', async () => {
     render(<App />);
 
     expect(await screen.findByText(/AWS Runtime: Offline/i)).toBeInTheDocument();
@@ -146,7 +210,11 @@ describe('LiveOps Sandbox Dashboard', () => {
 
     const calledUrls = fetchMock.mock.calls.map((c) => String(c[0]));
     expect(calledUrls.every((u) => u.startsWith('./data/'))).toBe(true);
-    expect(calledUrls.some((u) => u.includes('8081') || u.includes('8082') || u.includes('amazonaws'))).toBe(false);
+    expect(
+      calledUrls.some(
+        (u) => u.includes('8081') || u.includes('8082') || u.includes('8083') || u.includes('amazonaws'),
+      ),
+    ).toBe(false);
   });
 
   it('shows empty state in Local Live mode and records real checkout metrics on click', async () => {
@@ -165,6 +233,32 @@ describe('LiveOps Sandbox Dashboard', () => {
     });
     expect(screen.getByText(/v1.0.0-stable: 1/i)).toBeInTheDocument();
     expect(screen.getByText(/Measured across local samples/i)).toBeInTheDocument();
+  });
+
+  it('handles control-api unauthorized (401) and duplicate start (409) cleanly in Local Live mode', async () => {
+    render(<App />);
+    await screen.findByText(/Commit 1bb0329/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Local Live' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Test Unauthorized (401)' }));
+    await waitFor(() => {
+      expect(screen.getByText(/HTTP 401 · UNAUTHORIZED/i)).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText(/Control Bearer Token/i), {
+      target: { value: 'local-dev-control-token' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start Bounded k6 (20 RPS / 90s)' }));
+    await waitFor(() => {
+      expect(screen.getByText(/HTTP 202 · started/i)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start Bounded k6 (20 RPS / 90s)' }));
+    await waitFor(() => {
+      expect(screen.getByText(/HTTP 409 · JOB_ALREADY_RUNNING/i)).toBeInTheDocument();
+    });
   });
 
   it('renders read-only CI/CD gates including blocked-release state without trigger buttons', () => {

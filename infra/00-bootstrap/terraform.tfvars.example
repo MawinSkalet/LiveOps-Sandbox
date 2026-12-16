@@ -1,0 +1,6 @@
+aws_region              = "ap-southeast-7"
+github_owner            = "MawinSkalet"
+github_repo             = "LiveOps-Sandbox"
+state_bucket_name       = "liveops-sandbox-tfstate-replace-with-unique-id"
+deploy_environment_name = "aws-session-ap-southeast-7"
+create_oidc_provider    = true
