@@ -1,20 +1,20 @@
 {
-  "run_id": "local-phase1a-20261216T130507Z",
-  "environment": "Local (Docker Desktop)",
-  "commit": "1bb0329",
-  "captured_utc": "2026-12-16T13:05:07Z",
-  "aws_session_status": "not_yet_run",
+  "run_id": "20261216T1752Z-aws-lambda-01",
+  "environment": "AWS Lambda (ap-southeast-2)",
+  "commit": "c63f440",
+  "captured_utc": "2026-12-16T17:54:52Z",
+  "aws_session_status": "verified_and_torn_down",
   "aws_active_resources": 0,
   "cash_charged_thb": 0,
   "images": {
     "stable": {
-      "tag": "liveops-demo-api:v1.0.0-stable",
-      "digest": "sha256:c4983e8500fc8da190ed9188a26c42943d6352b5ec01ec409f958f4d48e42ed2",
+      "tag": "liveops-demo-api:v1.0.0-stable-c63f440",
+      "digest": "sha256:d0f581da4a2371a60b4381f0a028be966f46cc748c042b7adb6d4f208bcf9d34",
       "failure_capable": false
     },
     "candidate": {
-      "tag": "liveops-demo-api:v1.1.0-candidate",
-      "digest": "sha256:9413350579de2807f01dbaf4631c44d6a9955d6343c094b450a6274f37dc1c6b",
+      "tag": "liveops-demo-api:v1.1.0-candidate-c63f440",
+      "digest": "sha256:3bc8e40d477bb354dbd46fd539abe751a5bdd69cfeb404cf90b7b6dc285b4278",
       "failure_capable": true
     }
   },
@@ -25,5 +25,34 @@
     "candidate_checks_passed": 19,
     "candidate_checks_total": 19
   },
-  "notes": "Only local Phase 1A verification has run. Live AWS Lambda session is scheduled for Phase 1D."
+  "aws_session": {
+    "region": "ap-southeast-2",
+    "session_id": "demo01",
+    "utc_window": "2026-12-16T17:52:43Z - 2026-12-16T17:54:52Z",
+    "deploy_workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49863258443",
+    "teardown_workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49869723638",
+    "stable_version": "4",
+    "candidate_version": "5",
+    "k6_total_requests": 446,
+    "observed_stable_requests": 400,
+    "observed_candidate_requests": 46,
+    "k6_p50_ms": 256.01,
+    "k6_p95_ms": 268.47,
+    "k6_checks_passed": 1784,
+    "k6_checks_total": 1784,
+    "first_500_utc": "2026-12-16T17:54:25.172Z",
+    "rollback_updated_utc": "2026-12-16T17:54:27.306Z",
+    "first_recovered_200_utc": "2026-12-16T17:54:28.166Z",
+    "recovery_seconds": 2.993,
+    "follow_up_stable_probes_200": "10/10",
+    "public_spoof_status": 200,
+    "anonymous_test_status": 401,
+    "cognito_mfa_verified": true,
+    "teardown_verified_utc": "2026-12-16T18:22:44Z",
+    "remaining_credits_usd": 140,
+    "evidence_repo_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/tree/main/docs/evidence/20261216T1752Z-aws-lambda-01",
+    "postmortem_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/postmortems/2026-12-16-canary-checkout-500.md",
+    "finops_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/finops-report.md"
+  },
+  "notes": "Verified Phase 1D AWS Lambda canary (400 stable / 46 candidate), controlled HTTP 500 -> 2.993s alias rollback, and clean teardown (0 active session resources; FREE/ACTIVE plan with $140 USD remaining credits; THB 0 cash charged)."
 }

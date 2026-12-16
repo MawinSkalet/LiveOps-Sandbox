@@ -2,13 +2,13 @@
 
 This document defines the system architecture, security boundaries, and repository structure for **LiveOps Sandbox**, an AWS Cloud, DevOps, and SRE portfolio project targeting AWS Asia Pacific (Sydney) `ap-southeast-2`.
 
-For cost governance and AWS eligibility rules, see [the AWS plan](aws-plan.md). For daily milestones and completion criteria, see [the delivery plan](delivery-plan.md).
+For cost governance, AWS Free Plan verification, and credit accounting, see [the FinOps report](finops-report.md). For the verified Phase 1D canary failure and rollback analysis, see [the incident postmortem](postmortems/2026-12-16-canary-checkout-500.md).
 
 ## 1. Architecture Principles
 
 - **Build Once, Deploy Anywhere:** `apps/demo-api` is packaged as a single-architecture Linux container image with [AWS Lambda Web Adapter](https://github.com/aws/aws-lambda-web-adapter). The exact same immutable image digest runs locally in Docker, on AWS Lambda during Phase 1D, in local `kind` during Phase 2A, and optionally on Amazon EKS during Phase 2B.
 - **THB 0 Out-of-Pocket & Zero Always-On AWS Resources:** Everyday development, CI security checks, Kubernetes rehearsals, and the public portfolio page run without live cloud infrastructure. AWS resources are provisioned only for short, planned verification sessions and destroyed immediately afterward.
-- **Primary Region (`ap-southeast-2`):** All temporary AWS sessions target `ap-southeast-2` (Sydney). Pre-flight verification confirmed an active Free Plan (`FREE` / `ACTIVE`, `$100.0 USD` remaining credit, expiring `2027-06-16`) where Organization SCP `p-xom5e7tv` / `p-rskx9vb4` restricts regional services to `ap-southeast-2` (`ap-southeast-7` is `not-opted-in`). Verified `ap-southeast-2` quotas: Lambda concurrency `10`, Fargate On-Demand vCPU `30`, VPCs `5`.
+- **Primary Region (`ap-southeast-2`):** All temporary AWS sessions target `ap-southeast-2` (Sydney). Pre-flight and post-teardown checks verified an active Free Plan (`FREE` / `ACTIVE`, `$140.0 USD` remaining credits pre/post-session, expiring `2027-06-16`) where Organization SCP `p-xom5e7tv` / `p-rskx9vb4` restricts regional services to `ap-southeast-2` (`ap-southeast-7` is `not-opted-in`), with verified quotas: Lambda concurrency `10`, Fargate On-Demand vCPU `30`, VPCs `5`. Phase 1D session [`20261216T1752Z-aws-lambda-01`](evidence/20261216T1752Z-aws-lambda-01/summary.json) completed deploy, 90/10 canary, rollback (`2.993s`), and verified teardown (`0` active resources remaining).
 - **Real Telemetry Only:** Every recorded request count, error rate, p95 latency, image digest, and recovery measurement comes from real execution and is labeled with its runtime environment, UTC timestamp, and Git commit. The frontend never simulates cloud deployments or displays prerecorded metrics as live AWS infrastructure.
 
 ## 2. System Architecture Diagram

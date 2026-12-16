@@ -188,7 +188,7 @@ export function App() {
         />
       </section>
 
-      <TelemetryPanel mode={mode} samples={samples} />
+      <TelemetryPanel mode={mode} samples={samples} recorded={recorded} />
 
       <CiGatesPanel ciStatus={ciStatus} />
 

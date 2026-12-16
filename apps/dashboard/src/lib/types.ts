@@ -31,6 +31,36 @@ export interface MetricsSummary {
   p95LatencyMs: number | null;
 }
 
+export interface RecordedAwsSession {
+  region: string;
+  session_id: string;
+  utc_window: string;
+  deploy_workflow_url: string;
+  teardown_workflow_url: string;
+  stable_version: string;
+  candidate_version: string;
+  k6_total_requests: number;
+  observed_stable_requests: number;
+  observed_candidate_requests: number;
+  k6_p50_ms: number;
+  k6_p95_ms: number;
+  k6_checks_passed: number;
+  k6_checks_total: number;
+  first_500_utc: string;
+  rollback_updated_utc: string;
+  first_recovered_200_utc: string;
+  recovery_seconds: number;
+  follow_up_stable_probes_200: string;
+  public_spoof_status: number;
+  anonymous_test_status: number;
+  cognito_mfa_verified: boolean;
+  teardown_verified_utc: string;
+  remaining_credits_usd: number;
+  evidence_repo_url: string;
+  postmortem_url: string;
+  finops_url: string;
+}
+
 export interface RecordedEvidence {
   run_id: string;
   environment: string;
@@ -50,6 +80,7 @@ export interface RecordedEvidence {
     candidate_checks_passed: number;
     candidate_checks_total: number;
   };
+  aws_session?: RecordedAwsSession;
   notes: string;
 }
 

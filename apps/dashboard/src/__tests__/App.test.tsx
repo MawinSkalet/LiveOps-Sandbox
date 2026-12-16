@@ -280,4 +280,68 @@ describe('LiveOps Sandbox Dashboard', () => {
     expect(screen.getByText(/Live Cluster State \(Argo CD\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Sync: Unknown/i)).toBeInTheDocument();
   });
+
+  it('renders verified Phase 1D AWS canary split and recovery offline when aws_session is present', async () => {
+    const mockWithAws: RecordedEvidence = {
+      ...MOCK_RECORDED,
+      run_id: '20261216T1752Z-aws-lambda-01',
+      environment: 'AWS Lambda (ap-southeast-2)',
+      commit: 'c63f440',
+      aws_session_status: 'verified_and_torn_down',
+      aws_active_resources: 0,
+      aws_session: {
+        region: 'ap-southeast-2',
+        session_id: 'demo01',
+        utc_window: '2026-12-16T17:52:43Z - 2026-12-16T17:54:52Z',
+        deploy_workflow_url: 'https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49863258443',
+        teardown_workflow_url: 'https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49869723638',
+        stable_version: '4',
+        candidate_version: '5',
+        k6_total_requests: 446,
+        observed_stable_requests: 400,
+        observed_candidate_requests: 46,
+        k6_p50_ms: 256.01,
+        k6_p95_ms: 268.47,
+        k6_checks_passed: 1784,
+        k6_checks_total: 1784,
+        first_500_utc: '2026-12-16T17:54:25.172Z',
+        rollback_updated_utc: '2026-12-16T17:54:27.306Z',
+        first_recovered_200_utc: '2026-12-16T17:54:28.166Z',
+        recovery_seconds: 2.993,
+        follow_up_stable_probes_200: '10/10',
+        public_spoof_status: 200,
+        anonymous_test_status: 401,
+        cognito_mfa_verified: true,
+        teardown_verified_utc: '2026-12-16T18:22:44Z',
+        remaining_credits_usd: 140,
+        evidence_repo_url: 'https://github.com/MawinSkalet/LiveOps-Sandbox/tree/main/docs/evidence/20261216T1752Z-aws-lambda-01',
+        postmortem_url: 'https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/postmortems/2026-12-16-canary-checkout-500.md',
+        finops_url: 'https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/finops-report.md',
+      },
+    };
+
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('recorded-evidence.json')) {
+        return new Response(JSON.stringify(mockWithAws), { status: 200 });
+      }
+      if (url.endsWith('ci-status.json')) {
+        return new Response(JSON.stringify(MOCK_CI), { status: 200 });
+      }
+      if (url.endsWith('gitops-status.json')) {
+        return new Response(JSON.stringify(MOCK_GITOPS), { status: 200 });
+      }
+      throw new Error(`Unexpected live request in offline AWS showcase test: ${url}`);
+    });
+
+    render(<App />);
+
+    expect(await screen.findByText('400 / 46')).toBeInTheDocument();
+    expect(screen.getByText('2.993s')).toBeInTheDocument();
+    expect(screen.getByText(/Verified AWS Lambda Session \(demo01\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Recorded AWS Canary Split & Rollback Timeline/i)).toBeInTheDocument();
+
+    const calledUrls = fetchMock.mock.calls.map((c) => String(c[0]));
+    expect(calledUrls.every((u) => u.startsWith('./data/'))).toBe(true);
+  });
 });

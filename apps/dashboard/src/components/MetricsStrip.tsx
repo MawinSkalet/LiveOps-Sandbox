@@ -13,6 +13,63 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
       .join(' | ') || 'No release samples yet';
 
   if (mode === 'offline') {
+    const aws = recorded?.aws_session;
+    if (aws) {
+      return (
+        <section className="kpi-grid" aria-label="Offline Portfolio Metrics">
+          <article className="card">
+            <div className="kpi-label">
+              <span>Runtime State</span>
+              <span className="mono">AWS</span>
+            </div>
+            <div className="kpi-value mono">Offline</div>
+            <div className="kpi-sub">
+              {recorded?.aws_active_resources ?? 0} active AWS {aws.session_id} resources (verified teardown)
+            </div>
+          </article>
+
+          <article className="card">
+            <div className="kpi-label">
+              <span>AWS Canary 90/10</span>
+              <span className="mono">{aws.region}</span>
+            </div>
+            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+              {aws.observed_stable_requests} / {aws.observed_candidate_requests}
+            </div>
+            <div className="kpi-sub mono">
+              Commit {recorded?.commit} · p95 {aws.k6_p95_ms} ms · {aws.k6_checks_passed}/{aws.k6_checks_total} checks
+            </div>
+          </article>
+
+          <article className="card">
+            <div className="kpi-label">
+              <span>Measured Rollback</span>
+              <span className="mono">Lambda Alias</span>
+            </div>
+            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+              {aws.recovery_seconds}s
+            </div>
+            <div className="kpi-sub mono">
+              HTTP 500 on v{aws.candidate_version} -&gt; v{aws.stable_version} ({aws.follow_up_stable_probes_200} probes 200)
+            </div>
+          </article>
+
+          <article className="card">
+            <div className="kpi-label">
+              <span>Active Cloud Cost</span>
+              <span className="mono">FinOps</span>
+            </div>
+            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+              THB {recorded?.cash_charged_thb ?? 0}
+            </div>
+            <div className="kpi-sub mono">
+              {recorded?.aws_active_resources ?? 0} active AWS resources · ${aws.remaining_credits_usd} USD credits
+            </div>
+          </article>
+        </section>
+      );
+    }
+
     const checksText = recorded
       ? `${recorded.smoke_summary.stable_checks_passed + recorded.smoke_summary.candidate_checks_passed}/${recorded.smoke_summary.stable_checks_total + recorded.smoke_summary.candidate_checks_total} k6 checks`
       : 'Loading recorded snapshot';

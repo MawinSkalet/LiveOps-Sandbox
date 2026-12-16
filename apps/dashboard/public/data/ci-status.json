@@ -1,18 +1,21 @@
 {
-  "status_source": "local-baseline",
-  "pending_github_actions": true,
+  "status_source": "github-actions",
+  "pending_github_actions": false,
   "current": {
-    "run_id": 0,
-    "commit": "21dac15",
+    "run_id": 49871311677,
+    "commit": "eab57b8",
     "branch": "main",
     "conclusion": "success",
     "release_blocked": false,
-    "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions",
-    "updated_utc": "2026-12-16T13:05:07Z",
+    "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49871311677",
+    "updated_utc": "2026-12-16T18:25:00Z",
     "gates": [
-      { "name": "Go Test (Local Container)", "status": "pass" },
-      { "name": "k6 Smoke (Stable & Candidate)", "status": "pass" },
-      { "name": "GitHub Actions Cloud Run", "status": "skipped" }
+      { "name": "Go Test", "status": "pass" },
+      { "name": "Dashboard Typecheck, Test & Build", "status": "pass" },
+      { "name": "Gitleaks Secret Scan", "status": "pass" },
+      { "name": "Terraform Validate & Trivy IaC Scan", "status": "pass" },
+      { "name": "Docker Build & Trivy Image Scan", "status": "pass" },
+      { "name": "Sanitized CI Status Summary", "status": "pass" }
     ]
   },
   "reference_blocked_example": {

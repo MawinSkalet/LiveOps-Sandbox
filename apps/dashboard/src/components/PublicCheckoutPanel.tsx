@@ -59,8 +59,46 @@ export function PublicCheckoutPanel({
       {mode === 'offline' ? (
         <div>
           <div className="notice-banner">
-            <strong>Offline Portfolio View:</strong> Live API calls are disabled. Showing verified Phase 1A local evidence only.
+            <strong>Offline Portfolio View:</strong>{' '}
+            {recorded?.aws_session
+              ? `Showing verified Phase 1D AWS Lambda evidence (AWS currently Offline, ${recorded.aws_active_resources} active session resources).`
+              : 'Live API calls are disabled. Showing verified Phase 1A local evidence only.'}
           </div>
+          {recorded?.aws_session && (
+            <div className="sub-box" style={{ marginBottom: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                <strong>Verified AWS Lambda Session ({recorded.aws_session.session_id})</strong>
+                <span className="pill pill-success mono">{recorded.aws_session.region} · Teardown Clean</span>
+              </div>
+              <div className="mono" style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                UTC Window: {recorded.aws_session.utc_window} · Stable v{recorded.aws_session.stable_version} / Candidate v{recorded.aws_session.candidate_version}
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+                <span className="pill pill-success mono">Public Spoof: HTTP {recorded.aws_session.public_spoof_status}</span>
+                <span className="pill pill-info mono">Anon /test/checkout: HTTP {recorded.aws_session.anonymous_test_status}</span>
+                <span className="pill pill-success mono">
+                  Cognito MFA: {recorded.aws_session.cognito_mfa_verified ? 'Verified' : 'Unverified'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '12.5px' }}>
+                <a className="link-inline" href={recorded.aws_session.deploy_workflow_url} target="_blank" rel="noreferrer">
+                  Deploy Run
+                </a>
+                <a className="link-inline" href={recorded.aws_session.teardown_workflow_url} target="_blank" rel="noreferrer">
+                  Teardown Run
+                </a>
+                <a className="link-inline" href={recorded.aws_session.postmortem_url} target="_blank" rel="noreferrer">
+                  Postmortem
+                </a>
+                <a className="link-inline" href={recorded.aws_session.finops_url} target="_blank" rel="noreferrer">
+                  FinOps Report
+                </a>
+                <a className="link-inline" href={recorded.aws_session.evidence_repo_url} target="_blank" rel="noreferrer">
+                  Raw Evidence
+                </a>
+              </div>
+            </div>
+          )}
           {recorded ? (
             <div className="code-box">
               <div className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '8px' }}>
