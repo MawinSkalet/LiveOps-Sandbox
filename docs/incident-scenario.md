@@ -195,7 +195,7 @@ Allowed `probe_mode` values:
 ```json
 {
   "run_id": "20261216T1230Z-aws-lambda-01",
-  "environment": "aws-lambda-ap-southeast-7",
+  "environment": "aws-lambda-ap-southeast-2",
   "utc_window": {
     "start_utc": "2026-12-16T12:30:00Z",
     "end_utc": "2026-12-16T13:18:00Z"
@@ -343,4 +343,4 @@ Captured during Phase 2A (`kind`) or Phase 2B (optional EKS) and rendered in the
 }
 ```
 
-Allowed `cluster_mode` values: `"sleeping"`, `"kind-local"`, `"eks-ap-southeast-7"`. Allowed `live.sync_status` values: `"Synced"`, `"OutOfSync"`, `"Unknown"`.
+Allowed `cluster_mode` values: `"sleeping"`, `"kind-local"`, `"eks-ap-southeast-2"`. Allowed `live.sync_status` values: `"Synced"`, `"OutOfSync"`, `"Unknown"`.

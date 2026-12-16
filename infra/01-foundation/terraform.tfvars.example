@@ -1,4 +1,4 @@
-aws_region          = "ap-southeast-7"
+aws_region          = "ap-southeast-2"
 session_id          = "demo01"
 expires_at_utc      = "2026-12-16T15:00:00Z"
 enable_runtime      = false

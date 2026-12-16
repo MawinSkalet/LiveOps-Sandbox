@@ -70,7 +70,7 @@ export function HeaderBar({
       </div>
 
       <div className="meta-strip mono">
-        <span>Region Target: ap-southeast-7</span>
+        <span>Region Target: ap-southeast-2</span>
         <span>Out-of-Pocket Budget: THB 0</span>
         <span>Recorded Commit: {commitLabel}</span>
         <span>AWS Provisioned Resources: 0</span>

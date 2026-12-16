@@ -30,9 +30,9 @@ jobs:
   deploy-session:
     name: Deploy Ephemeral Serverless Session
     runs-on: ubuntu-latest
-    environment: aws-session-ap-southeast-7
+    environment: aws-session-ap-southeast-2
     env:
-      AWS_REGION: ap-southeast-7
+      AWS_REGION: ap-southeast-2
       SESSION_ID: ${{ inputs.session_id }}
     steps:
       - name: Validate manual safety inputs
@@ -65,7 +65,7 @@ jobs:
 
       - name: Verify AWS Free Plan and active status before provisioning
         run: |
-          PLAN_JSON=$(aws freetier get-account-plan-state --output json)
+          PLAN_JSON=$(aws freetier get-account-plan-state --region us-east-1 --output json)
           PLAN_TYPE=$(echo "${PLAN_JSON}" | node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.accountPlanType || '');")
           PLAN_STATUS=$(echo "${PLAN_JSON}" | node -e "const fs=require('fs'); const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.accountPlanStatus || '');")
           echo "Detected accountPlanType=${PLAN_TYPE}, accountPlanStatus=${PLAN_STATUS}"
@@ -117,16 +117,6 @@ jobs:
             --build-arg FAULT_INJECTION_ENABLED=true \
             -t "${ECR_URL}:v1.1.0-candidate-${SHORT_SHA}" \
             ./apps/demo-api
-
-      - name: Scan images with Trivy before pushing to ECR
-        uses: aquasecurity/trivy-action@0.35.0
-        with:
-          scan-type: image
-          image-ref: "${{ env.ECR_URL }}:v1.0.0-stable-${{ github.sha }}"
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: '1'
-        if: false
 
       - name: Scan built stable and candidate images with Trivy
         run: |

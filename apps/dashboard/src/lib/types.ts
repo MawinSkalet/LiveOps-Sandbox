@@ -85,7 +85,7 @@ export interface GitOpsSelfHealEvent {
 }
 
 export interface GitOpsStatusDocument {
-  cluster_mode: 'sleeping' | 'kind-local' | 'eks-ap-southeast-7';
+  cluster_mode: 'sleeping' | 'kind-local' | 'eks-ap-southeast-2';
   desired: {
     git_commit: string;
     path: string;

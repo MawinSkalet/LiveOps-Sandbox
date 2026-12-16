@@ -20,9 +20,9 @@ jobs:
   teardown-session:
     name: Destroy Session & Verify Zero Leftovers
     runs-on: ubuntu-latest
-    environment: aws-session-ap-southeast-7
+    environment: aws-session-ap-southeast-2
     env:
-      AWS_REGION: ap-southeast-7
+      AWS_REGION: ap-southeast-2
       SESSION_ID: ${{ inputs.session_id }}
     steps:
       - name: Validate session_id

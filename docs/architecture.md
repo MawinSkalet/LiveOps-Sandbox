@@ -1,6 +1,6 @@
 # LiveOps Sandbox Architecture
 
-This document defines the system architecture, security boundaries, and repository structure for **LiveOps Sandbox**, an AWS Cloud, DevOps, and SRE portfolio project targeting AWS Asia Pacific (Thailand) `ap-southeast-7`.
+This document defines the system architecture, security boundaries, and repository structure for **LiveOps Sandbox**, an AWS Cloud, DevOps, and SRE portfolio project targeting AWS Asia Pacific (Sydney) `ap-southeast-2`.
 
 For cost governance and AWS eligibility rules, see [the AWS plan](aws-plan.md). For daily milestones and completion criteria, see [the delivery plan](delivery-plan.md).
 
@@ -8,7 +8,7 @@ For cost governance and AWS eligibility rules, see [the AWS plan](aws-plan.md). 
 
 - **Build Once, Deploy Anywhere:** `apps/demo-api` is packaged as a single-architecture Linux container image with [AWS Lambda Web Adapter](https://github.com/aws/aws-lambda-web-adapter). The exact same immutable image digest runs locally in Docker, on AWS Lambda during Phase 1D, in local `kind` during Phase 2A, and optionally on Amazon EKS during Phase 2B.
 - **THB 0 Out-of-Pocket & Zero Always-On AWS Resources:** Everyday development, CI security checks, Kubernetes rehearsals, and the public portfolio page run without live cloud infrastructure. AWS resources are provisioned only for short, planned verification sessions and destroyed immediately afterward.
-- **Primary Region (`ap-southeast-7`):** All temporary AWS sessions target `ap-southeast-7` (Thailand), contingent on verified Free plan status, remaining credits, and service quotas before provisioning.
+- **Primary Region (`ap-southeast-2`):** All temporary AWS sessions target `ap-southeast-2` (Sydney). Pre-flight verification confirmed an active Free Plan (`FREE` / `ACTIVE`, `$100.0 USD` remaining credit, expiring `2027-06-16`) where Organization SCP `p-xom5e7tv` / `p-rskx9vb4` restricts regional services to `ap-southeast-2` (`ap-southeast-7` is `not-opted-in`). Verified `ap-southeast-2` quotas: Lambda concurrency `10`, Fargate On-Demand vCPU `30`, VPCs `5`.
 - **Real Telemetry Only:** Every recorded request count, error rate, p95 latency, image digest, and recovery measurement comes from real execution and is labeled with its runtime environment, UTC timestamp, and Git commit. The frontend never simulates cloud deployments or displays prerecorded metrics as live AWS infrastructure.
 
 ## 2. System Architecture Diagram
@@ -24,7 +24,7 @@ flowchart TB
         GHActions -->|"Sanitized ci-status.json (Read-Only)"| GHPages
     end
 
-    subgraph PHASE1["Phase 1 - Ephemeral Serverless Session (AWS ap-southeast-7)"]
+    subgraph PHASE1["Phase 1 - Ephemeral Serverless Session (AWS ap-southeast-2)"]
         LocalDash["Local Operator Dashboard (React, Vite, TypeScript)"]
         Cognito["Amazon Cognito (MFA and JWT Operator Auth)"]
         ControlAPI["Control API (apps/control-api)"]
@@ -102,7 +102,7 @@ flowchart TB
 | `apps/arena-controller` | Phase 2A (optional) | Namespace-scoped Kubernetes helper for bounded fault execution and DynamoDB heartbeats (deferred if core demo needs time). |
 | `tests/k6` | Phase 1A | k6 smoke and bounded load-test scenarios targeting local Docker containers and the Phase 1D AWS endpoint. |
 | `infra/00-bootstrap` | Phase 1C | Terraform root for GitHub OIDC roles and encrypted S3 Terraform state backend. |
-| `infra/01-foundation` | Phase 1C | Terraform root for ephemeral Phase 1 serverless session infrastructure in `ap-southeast-7`. |
+| `infra/01-foundation` | Phase 1C | Terraform root for ephemeral Phase 1 serverless session infrastructure in `ap-southeast-2`. |
 | `infra/02-eks-arena` | Phase 2A | Separate Terraform root for optional temporary EKS cluster and teardown automation. |
 | `gitops` | Phase 2A | Helm charts and Argo CD manifests pinning the verified `demo-api` digest for `kind` and optional EKS. |
 | `.github/workflows` | Phase 1B–1C | CI quality/security gates on PRs plus protected manual AWS deploy and teardown workflows. |

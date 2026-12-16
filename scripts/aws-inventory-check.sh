@@ -6,7 +6,7 @@ if [ -z "${SESSION_ID:-}" ]; then
   exit 2
 fi
 
-AWS_REGION="${AWS_REGION:-ap-southeast-7}"
+AWS_REGION="${AWS_REGION:-ap-southeast-2}"
 LEFTOVERS=0
 
 echo "============================================================"

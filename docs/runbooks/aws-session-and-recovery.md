@@ -1,6 +1,6 @@
 # AWS Session Deployment and Failure Recovery Runbook
 
-This runbook documents the deployment sequence, offline local rehearsal, and recovery procedure for failed or interrupted temporary AWS sessions (`Phase 1C` / `Phase 1D`) in `ap-southeast-7`.
+This runbook documents the deployment sequence, offline local rehearsal, and recovery procedure for failed or interrupted temporary AWS sessions (`Phase 1C` / `Phase 1D`) in `ap-southeast-2` (Sydney).
 
 ## 1. Required Deployment Order (Never Reference Missing ECR Digests)
 
@@ -10,7 +10,7 @@ AWS Lambda (`package_type = "Image"`) rejects creation if the referenced ECR ima
    - Run with short-lived operator credentials to create the encrypted S3 state bucket, KMS key, GitHub OIDC provider, `liveops-github-session-deploy`, and `liveops-github-session-teardown`.
    - Store the resulting `state_bucket_name`, `deploy_role_arn`, and `teardown_role_arn` as GitHub repository/environment variables (`TF_STATE_BUCKET`, `AWS_DEPLOY_ROLE_ARN`, `AWS_TEARDOWN_ROLE_ARN`).
 2. **Free Plan & Credit Eligibility Gate:**
-   - Before every session, verify `aws freetier get-account-plan-state` returns `accountPlanType == "FREE"` and `accountPlanStatus == "ACTIVE"`, and check remaining credit and expiration in AWS Billing.
+   - Before every session, verify `aws freetier get-account-plan-state --region us-east-1` returns `accountPlanType == "FREE"` and `accountPlanStatus == "ACTIVE"`, check remaining credit and expiration in AWS Billing, and confirm target region `ap-southeast-2` (Organization SCP `p-xom5e7tv` / `p-rskx9vb4` restricts this Free Plan account to `ap-southeast-2` while `ap-southeast-7` is `not-opted-in`; verified quotas: Lambda concurrency `10`, Fargate On-Demand vCPU `30`, VPCs `5`).
 3. **Stage 1 (`infra/01-foundation`, `enable_runtime = false`):**
    - Provisions the session KMS key and immutable ECR repository `liveops-demo-api-<session_id>`.
 4. **Build, Trivy Scan & Push Both Images:**

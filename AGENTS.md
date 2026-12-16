@@ -2,7 +2,7 @@
 
 Reply to the user in Thai. Write project plans and repository documentation in English.
 
-Read [the delivery plan](docs/delivery-plan.md) for phase order and completion criteria, and [the AWS project plan](docs/aws-plan.md) for architecture and budget decisions. This is a Cloud, DevOps and SRE internship portfolio for a developer in Thailand. AWS Asia Pacific (Thailand) `ap-southeast-7` is the primary region.
+Read [the delivery plan](docs/delivery-plan.md) for phase order and completion criteria, and [the AWS project plan](docs/aws-plan.md) for architecture and budget decisions. This is a Cloud, DevOps and SRE internship portfolio for a developer in Thailand. AWS Asia Pacific (Sydney) `ap-southeast-2` is the verified active region for temporary AWS sessions (Organization SCP `p-xom5e7tv` / `p-rskx9vb4` restricts the active Free Plan account to `ap-southeast-2` while `ap-southeast-7` remains `not-opted-in`).
 
 ## Budget and project decisions
 

@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Primary AWS region for LiveOps Sandbox."
   type        = string
-  default     = "ap-southeast-7"
+  default     = "ap-southeast-2"
 }
 
 variable "github_owner" {
@@ -29,7 +29,7 @@ variable "state_bucket_name" {
 variable "deploy_environment_name" {
   description = "Protected GitHub Actions environment name required for AWS session deployments."
   type        = string
-  default     = "aws-session-ap-southeast-7"
+  default     = "aws-session-ap-southeast-2"
 }
 
 variable "create_oidc_provider" {

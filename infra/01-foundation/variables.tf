@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Primary AWS region for the ephemeral serverless session."
   type        = string
-  default     = "ap-southeast-7"
+  default     = "ap-southeast-2"
 }
 
 variable "session_id" {
