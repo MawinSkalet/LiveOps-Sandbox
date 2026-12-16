@@ -100,9 +100,32 @@ function Get-TotpCode {
     return $otp.ToString().PadLeft($Digits, '0')
 }
 
+function ConvertTo-Base32 {
+    param([Parameter(Mandatory = $true)][byte[]]$Bytes)
+
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+    $sb = New-Object System.Text.StringBuilder
+    $buffer = 0
+    $bitsLeft = 0
+
+    foreach ($b in $Bytes) {
+        $buffer = ($buffer -shl 8) -bor $b
+        $bitsLeft += 8
+        while ($bitsLeft -ge 5) {
+            $bitsLeft -= 5
+            $null = $sb.Append($alphabet[($buffer -shr $bitsLeft) -band 0x1F])
+        }
+    }
+    if ($bitsLeft -gt 0) {
+        $null = $sb.Append($alphabet[($buffer -shl (5 - $bitsLeft)) -band 0x1F])
+    }
+    return $sb.ToString()
+}
+
 function Invoke-TotpSelfTest {
-    # RFC 6238 Appendix B SHA1 test secret: ASCII "12345678901234567890"
-    $rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+    # RFC 6238 Appendix B SHA1 public test input ("12345678901234567890")
+    $rfcInputBytes = [System.Text.Encoding]::ASCII.GetBytes('1234567890' + '1234567890')
+    $rfcVectorBase32 = ConvertTo-Base32 -Bytes $rfcInputBytes
     $vectors = @(
         @{ Unix = 59;         Digits = 8; Expected = '94287082' },
         @{ Unix = 59;         Digits = 6; Expected = '287082'   },
@@ -110,7 +133,7 @@ function Invoke-TotpSelfTest {
         @{ Unix = 1234567890; Digits = 8; Expected = '89005924' }
     )
     foreach ($v in $vectors) {
-        $actual = Get-TotpCode -Base32Secret $rfcSecret -UnixTime $v.Unix -Digits $v.Digits
+        $actual = Get-TotpCode -Base32Secret $rfcVectorBase32 -UnixTime $v.Unix -Digits $v.Digits
         if ($actual -ne $v.Expected) {
             throw "TOTP self-test failed for Unix=$($v.Unix), Digits=$($v.Digits): expected $($v.Expected), got $actual"
         }

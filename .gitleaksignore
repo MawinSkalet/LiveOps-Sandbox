@@ -1,0 +1,2 @@
+# False positive: public RFC 6238 Appendix B SHA1 test vector (ASCII "12345678901234567890") in TOTP self-test; refactored in follow-up commit.
+c1efada91f1b6aeee5b2b577a1d40f4ed2e21083:scripts/phase1d-session.ps1:generic-api-key:105
