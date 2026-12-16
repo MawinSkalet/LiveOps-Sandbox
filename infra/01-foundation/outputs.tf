@@ -13,6 +13,11 @@ output "lambda_function_name" {
   value       = var.enable_runtime ? aws_lambda_function.demo_api[0].function_name : null
 }
 
+output "lambda_stable_version" {
+  description = "Published numeric Lambda version for the stable image applied by Terraform."
+  value       = var.enable_runtime ? aws_lambda_function.demo_api[0].version : null
+}
+
 output "lambda_live_alias_arn" {
   description = "ARN of the weighted Lambda 'live' alias."
   value       = var.enable_runtime ? aws_lambda_alias.live[0].arn : null

@@ -93,6 +93,10 @@ jobs:
         working-directory: infra/01-foundation
         run: |
           terraform apply -auto-approve \
+            -target=aws_kms_key.session \
+            -target=aws_kms_alias.session \
+            -target=aws_ecr_repository.demo_api \
+            -target=aws_ecr_lifecycle_policy.demo_api \
             -var="aws_region=${AWS_REGION}" \
             -var="session_id=${SESSION_ID}" \
             -var="expires_at_utc=${EXPIRES_AT_UTC}" \
@@ -173,13 +177,20 @@ jobs:
 
           echo "API_ENDPOINT=$(terraform output -raw api_endpoint)" >> "$GITHUB_ENV"
           echo "LAMBDA_FN=$(terraform output -raw lambda_function_name)" >> "$GITHUB_ENV"
+          echo "STABLE_VERSION=$(terraform output -raw lambda_stable_version)" >> "$GITHUB_ENV"
           echo "COGNITO_USER_POOL_ID=$(terraform output -raw cognito_user_pool_id)" >> "$GITHUB_ENV"
           echo "COGNITO_CLIENT_ID=$(terraform output -raw cognito_client_id)" >> "$GITHUB_ENV"
 
       - name: Publish candidate Lambda version at 0% traffic (keep live alias 100% stable)
         run: |
           aws lambda wait function-active-v2 --region "${AWS_REGION}" --function-name "${LAMBDA_FN}"
-          STABLE_VERSION=$(aws lambda get-alias --region "${AWS_REGION}" --function-name "${LAMBDA_FN}" --name live --query 'FunctionVersion' --output text)
+          aws lambda wait function-updated-v2 --region "${AWS_REGION}" --function-name "${LAMBDA_FN}"
+          aws lambda update-alias \
+            --region "${AWS_REGION}" \
+            --function-name "${LAMBDA_FN}" \
+            --name live \
+            --function-version "${STABLE_VERSION}" \
+            --routing-config 'AdditionalVersionWeights={}'
           CANDIDATE_VERSION=$(aws lambda update-function-code \
             --region "${AWS_REGION}" \
             --function-name "${LAMBDA_FN}" \

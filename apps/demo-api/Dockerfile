@@ -18,8 +18,9 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
     -o /out/demo-api ./cmd/demo-api
 
 FROM gcr.io/distroless/static-debian12:nonroot AS runtime
-COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
-COPY --from=builder /out/demo-api /demo-api
+WORKDIR /var/task
+COPY --from=lambda-adapter --chmod=0755 /lambda-adapter /opt/extensions/lambda-adapter
+COPY --from=builder --chmod=0755 /out/demo-api /var/task/demo-api
 
 ENV PORT=8080 \
     AWS_LWA_PORT=8080 \
@@ -27,4 +28,4 @@ ENV PORT=8080 \
 
 EXPOSE 8080
 USER nonroot:nonroot
-ENTRYPOINT ["/demo-api"]
+CMD ["/var/task/demo-api"]
