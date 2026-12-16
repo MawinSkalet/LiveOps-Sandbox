@@ -2,7 +2,7 @@
 
 FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS lambda-adapter
 
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 ARG RELEASE_VERSION=v1.0.0-stable
 ARG RELEASE_CHANNEL=stable
 ARG GIT_COMMIT=dev-local

@@ -1,3 +1,3 @@
 module github.com/MawinSkalet/LiveOps-Sandbox/apps/demo-api
 
-go 1.24
+go 1.27

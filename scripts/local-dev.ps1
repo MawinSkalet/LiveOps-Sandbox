@@ -52,8 +52,8 @@ switch ($Action) {
                 Pop-Location
             }
         }
-        Write-Output 'Host go not found; running go test inside golang:1.24-alpine container...'
-        docker run --rm -v "${DemoApiDir}:/src" -w /src golang:1.24-alpine go test -v ./...
+        Write-Output 'Host go not found; running go test inside golang:1.27.5-alpine container...'
+        docker run --rm -v "${DemoApiDir}:/src" -w /src golang:1.27.5-alpine go test -v ./...
         exit $LASTEXITCODE
     }
     'digests' {

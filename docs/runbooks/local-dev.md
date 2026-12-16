@@ -70,7 +70,7 @@ cp .env.example .env
 
 ### Run Go Unit Tests (`apps/demo-api`)
 
-Uses host `go` if installed, or automatically falls back to `golang:1.24-alpine` inside Docker:
+Uses host `go` if installed, or automatically falls back to `golang:1.27.5-alpine` inside Docker:
 
 ```powershell
 make test-api
