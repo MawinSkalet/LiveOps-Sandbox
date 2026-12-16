@@ -1,0 +1,55 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+aws-credentials*
+*.tfvars
+!*.tfvars.example
+*.auto.tfvars
+!*.auto.tfvars.example
+
+# Terraform artifacts and state (never commit state or plan files)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Unredacted logs, raw captures, and temporary working directories
+*.log
+logs/
+tmp/
+raw-evidence/
+
+# Go build and test artifacts
+bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Node and Vite frontend artifacts
+node_modules/
+apps/dashboard/dist/
+apps/dashboard/.vite/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+
+#docs
+docs/aws-plan.md
+docs/delivery-plan.md
