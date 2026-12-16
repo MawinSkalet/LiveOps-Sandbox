@@ -1,0 +1,104 @@
+{
+    "run_id": "20261216T1752Z-aws-lambda-01",
+    "session_id": "demo01",
+    "environment": "aws-lambda-ap-southeast-2",
+    "region": "ap-southeast-2",
+    "utc_window": {
+        "start_utc": "2026-12-16T17:52:43Z",
+        "end_utc": "2026-12-16T17:54:52Z"
+    },
+    "commit": "c63f440",
+    "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49863258443",
+    "api_endpoint": "https://kjj6asy3h8.execute-api.ap-southeast-2.amazonaws.com",
+    "images": {
+        "stable_version": "4",
+        "candidate_version": "5",
+        "stable_digest": "sha256:d0f581da4a2371a60b4381f0a028be966f46cc748c042b7adb6d4f208bcf9d34",
+        "candidate_digest": "sha256:3bc8e40d477bb354dbd46fd539abe751a5bdd69cfeb404cf90b7b6dc285b4278"
+    },
+    "configured_weights": [
+        {
+            "timestamp_utc": "2026-12-16T17:52:43Z",
+            "stable_pct": 100,
+            "candidate_pct": 0
+        },
+        {
+            "timestamp_utc": "2026-12-16T17:53:38Z",
+            "stable_pct": 90,
+            "candidate_pct": 10
+        },
+        {
+            "timestamp_utc": "2026-12-16T17:54:27Z",
+            "stable_pct": 100,
+            "candidate_pct": 0
+        }
+    ],
+    "security_checks": {
+        "public_spoof_checkout_status": 200,
+        "anonymous_test_route_status": 401,
+        "cognito_mfa_operator_auth": "verified",
+        "authenticated_stable_probe": 200
+    },
+    "k6_canary": {
+        "total_requests": 446,
+        "observed_counts": {
+            "stable": 400,
+            "candidate": 46,
+            "other": 0
+        },
+        "status_counts": {
+            "2xx": 446,
+            "4xx": 0,
+            "5xx": 0
+        },
+        "p50_ms": 256.01,
+        "p95_ms": 268.47,
+        "avg_ms": 261.98,
+        "checks_passed": 1784,
+        "checks_failed": 0,
+        "rps_configured": 15,
+        "duration_sec_configured": 30,
+        "max_vus_configured": 10
+    },
+    "incident_and_recovery": {
+        "attempts_until_500": 12,
+        "first_500_utc": "2026-12-16T17:54:25.172Z",
+        "first_500_request_id": "req_169a44833c979960",
+        "first_500_executed_version": "5",
+        "rollback_updated_utc": "2026-12-16T17:54:27.306Z",
+        "first_recovered_200_utc": "2026-12-16T17:54:28.166Z",
+        "first_recovered_request_id": "req_c3697a948dde76ca",
+        "recovery_seconds": 2.993,
+        "follow_up_stable_probes_200": "10/10"
+    },
+    "cloudwatch_snapshot": {
+        "status": "available",
+        "start_utc": "2026-12-16T17:51:36Z",
+        "end_utc": "2026-12-16T17:56:46Z",
+        "invocations_sum": 342,
+        "errors_sum": 0,
+        "duration_p95_ms": 1.56
+    },
+    "teardown": {
+        "workflow_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49869723638",
+        "terraform_destroy_status": "success",
+        "inventory_check_verified_utc": "2026-12-16T18:22:44Z",
+        "inventory_check_file": "teardown-inventory-check.txt",
+        "remaining_active_resources": 0,
+        "non_billable_pending_or_stale_tag_entries": [
+            "kms:PendingDeletion (7-day mandatory wait)",
+            "ecs:cluster/INACTIVE",
+            "ecs:task-definition/INACTIVE",
+            "stale Tagging API cache for deleted Cognito/SecurityGroups verified NotFound"
+        ],
+        "note": "GitHub Actions teardown run #49869723638 completed terraform destroy with zero active resources remaining; Step 8 initially flagged AWS Tagging API stale/inactive entries for deleted ECS cluster and EC2 security groups. After extending scripts/aws-inventory-check.sh to confirm live existence for those ARNs, inventory verification exited 0 (VERIFIED CLEAN)."
+    },
+    "billing_check": {
+        "account_plan_type": "FREE",
+        "account_plan_status": "ACTIVE",
+        "remaining_credits_usd": 140,
+        "post_teardown_remaining_credits_usd": 140,
+        "out_of_pocket_charged_thb": 0,
+        "billing_note": "Verified via aws freetier get-account-plan-state immediately before and after session; final AWS Cost Explorer/billing reconciliation may lag 24-48 hours."
+    }
+}

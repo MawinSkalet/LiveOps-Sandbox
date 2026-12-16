@@ -1,0 +1,140 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: -
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 40s max duration (incl. graceful stop):
+              * canary: 15.00 iterations/s for 30s (maxVUs: 5-10, gracefulStop: 10s)
+
+
+running (01.0s), 09/10 VUs, 1 complete and 0 interrupted iterations
+canary   [   3% ] 09/10 VUs  00.9s/30s  15.00 iters/s
+
+running (01.9s), 06/10 VUs, 19 complete and 0 interrupted iterations
+canary   [   6% ] 06/10 VUs  01.9s/30s  15.00 iters/s
+
+running (02.9s), 04/10 VUs, 36 complete and 0 interrupted iterations
+canary   [  10% ] 04/10 VUs  02.9s/30s  15.00 iters/s
+
+running (04.0s), 05/10 VUs, 50 complete and 0 interrupted iterations
+canary   [  13% ] 05/10 VUs  03.9s/30s  15.00 iters/s
+
+running (04.9s), 04/10 VUs, 66 complete and 0 interrupted iterations
+canary   [  16% ] 04/10 VUs  04.9s/30s  15.00 iters/s
+
+running (05.9s), 04/10 VUs, 81 complete and 0 interrupted iterations
+canary   [  20% ] 04/10 VUs  05.9s/30s  15.00 iters/s
+
+running (06.9s), 04/10 VUs, 96 complete and 0 interrupted iterations
+canary   [  23% ] 04/10 VUs  06.9s/30s  15.00 iters/s
+
+running (07.9s), 04/10 VUs, 111 complete and 0 interrupted iterations
+canary   [  26% ] 04/10 VUs  07.9s/30s  15.00 iters/s
+
+running (08.9s), 04/10 VUs, 126 complete and 0 interrupted iterations
+canary   [  30% ] 04/10 VUs  08.9s/30s  15.00 iters/s
+
+running (09.9s), 04/10 VUs, 141 complete and 0 interrupted iterations
+canary   [  33% ] 04/10 VUs  09.9s/30s  15.00 iters/s
+
+running (10.9s), 04/10 VUs, 156 complete and 0 interrupted iterations
+canary   [  36% ] 04/10 VUs  10.9s/30s  15.00 iters/s
+
+running (11.9s), 04/10 VUs, 171 complete and 0 interrupted iterations
+canary   [  40% ] 04/10 VUs  11.9s/30s  15.00 iters/s
+
+running (12.9s), 04/10 VUs, 186 complete and 0 interrupted iterations
+canary   [  43% ] 04/10 VUs  12.9s/30s  15.00 iters/s
+
+running (13.9s), 04/10 VUs, 201 complete and 0 interrupted iterations
+canary   [  46% ] 04/10 VUs  13.9s/30s  15.00 iters/s
+
+running (14.9s), 04/10 VUs, 216 complete and 0 interrupted iterations
+canary   [  50% ] 04/10 VUs  14.9s/30s  15.00 iters/s
+
+running (15.9s), 04/10 VUs, 231 complete and 0 interrupted iterations
+canary   [  53% ] 04/10 VUs  15.9s/30s  15.00 iters/s
+
+running (16.9s), 04/10 VUs, 246 complete and 0 interrupted iterations
+canary   [  56% ] 04/10 VUs  16.9s/30s  15.00 iters/s
+
+running (17.9s), 04/10 VUs, 261 complete and 0 interrupted iterations
+canary   [  60% ] 04/10 VUs  17.9s/30s  15.00 iters/s
+
+running (18.9s), 04/10 VUs, 276 complete and 0 interrupted iterations
+canary   [  63% ] 04/10 VUs  18.9s/30s  15.00 iters/s
+
+running (19.9s), 04/10 VUs, 291 complete and 0 interrupted iterations
+canary   [  66% ] 04/10 VUs  19.9s/30s  15.00 iters/s
+
+running (20.9s), 04/10 VUs, 306 complete and 0 interrupted iterations
+canary   [  70% ] 04/10 VUs  20.9s/30s  15.00 iters/s
+
+running (21.9s), 04/10 VUs, 321 complete and 0 interrupted iterations
+canary   [  73% ] 04/10 VUs  21.9s/30s  15.00 iters/s
+
+running (22.9s), 04/10 VUs, 336 complete and 0 interrupted iterations
+canary   [  76% ] 04/10 VUs  22.9s/30s  15.00 iters/s
+
+running (23.9s), 04/10 VUs, 351 complete and 0 interrupted iterations
+canary   [  80% ] 04/10 VUs  23.9s/30s  15.00 iters/s
+
+running (24.9s), 04/10 VUs, 366 complete and 0 interrupted iterations
+canary   [  83% ] 04/10 VUs  24.9s/30s  15.00 iters/s
+
+running (25.9s), 04/10 VUs, 381 complete and 0 interrupted iterations
+canary   [  86% ] 04/10 VUs  25.9s/30s  15.00 iters/s
+
+running (26.9s), 04/10 VUs, 396 complete and 0 interrupted iterations
+canary   [  90% ] 04/10 VUs  26.9s/30s  15.00 iters/s
+
+running (27.9s), 04/10 VUs, 411 complete and 0 interrupted iterations
+canary   [  93% ] 04/10 VUs  27.9s/30s  15.00 iters/s
+
+running (28.9s), 04/10 VUs, 426 complete and 0 interrupted iterations
+canary   [  96% ] 04/10 VUs  28.9s/30s  15.00 iters/s
+
+running (29.9s), 04/10 VUs, 441 complete and 0 interrupted iterations
+canary   [ 100% ] 04/10 VUs  29.9s/30s  15.00 iters/s
+
+=== LiveOps Sandbox AWS Canary k6 Summary ===
+Target: https://kjj6asy3h8.execute-api.ap-southeast-2.amazonaws.com
+Configured Cap: 15 RPS, 30s, maxVUs=10, retries=0
+Total Requests: 446
+Observed Split: stable=400, candidate=46, other=0
+Status Counts: 2xx=446, 4xx=0, 5xx=0
+Latency (ms): avg=261.98, p50=256.01, p95=268.47
+Checks: passed=1784, failed=0
+===LIVEOPS_K6_JSON_START===
+{
+  "total_requests": 446,
+  "observed_counts": {
+    "stable": 400,
+    "candidate": 46,
+    "other": 0
+  },
+  "status_counts": {
+    "2xx": 446,
+    "4xx": 0,
+    "5xx": 0
+  },
+  "p50_ms": 256.01,
+  "p95_ms": 268.47,
+  "avg_ms": 261.98,
+  "checks_passed": 1784,
+  "checks_failed": 0,
+  "rps_configured": 15,
+  "duration_sec_configured": 30,
+  "max_vus_configured": 10
+}
+===LIVEOPS_K6_JSON_END===
+
+running (30.3s), 00/10 VUs, 446 complete and 0 interrupted iterations
+canary ✓ [ 100% ] 00/10 VUs  30s  15.00 iters/s

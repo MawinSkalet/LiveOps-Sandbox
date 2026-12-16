@@ -1,0 +1,28 @@
+# Verified UTC: 2026-12-16T18:22:44Z
+# Teardown Run: https://github.com/MawinSkalet/LiveOps-Sandbox/actions/runs/49869723638
+# Command: SESSION_ID=demo01 AWS_REGION=ap-southeast-2 bash scripts/aws-inventory-check.sh
+
+============================================================
+LiveOps Sandbox AWS Teardown Inventory Check
+Region: ap-southeast-2 | SessionId: demo01
+============================================================
+OK [Tags/Cognito]: arn:aws:cognito-idp:ap-southeast-2:****9263:userpool/ap-southeast-2_XdbQQfSnl is already deleted (stale tag index)
+OK [Tags/ECS]: arn:aws:ecs:ap-southeast-2:****9263:task-definition/liveops-k6-demo01:1 is INACTIVE (non-billable deregistered revision)
+OK [Tags/Cognito]: arn:aws:cognito-idp:ap-southeast-2:****9263:userpool/ap-southeast-2_1ERatB8ZK is already deleted (stale tag index)
+OK [Tags/ECS]: arn:aws:ecs:ap-southeast-2:****9263:cluster/liveops-k6-demo01 is INACTIVE (deleted cluster, non-billable)
+OK [Tags/EC2]: arn:aws:ec2:ap-southeast-2:****9263:security-group/sg-0bebf4ba41414d3c9 is already deleted (stale tag index)
+OK [Tags/KMS]: arn:aws:kms:ap-southeast-2:****9263:key/3395bd6b-d797-49a8-a882-a4fc2c618b0f is PendingDeletion (non-billable mandatory wait)
+OK [Tags/EC2]: arn:aws:ec2:ap-southeast-2:****9263:security-group/sg-00956a6a76681c973 is already deleted (stale tag index)
+OK [Tags]: 0 active resources tagged with SessionId=demo01
+OK [ECS Tasks]: 0 running tasks for liveops-k6-demo01
+OK [Lambda]: 0 liveops-* functions for demo01
+OK [API Gateway]: 0 liveops-* HTTP APIs for demo01
+OK [ECR]: 0 liveops-* repositories for demo01
+OK [DynamoDB]: 0 liveops-* tables for demo01
+OK [VPC]: 0 VPCs for demo01
+OK [Elastic IP]: 0 Elastic IPs for demo01
+OK [EBS Volumes]: 0 volumes for demo01
+OK [CloudWatch Logs]: 0 log groups for demo01
+OK [Cognito]: 0 user pools for demo01
+============================================================
+RESULT: VERIFIED CLEAN — 0 session resources remain for SessionId=demo01.

@@ -46,6 +46,20 @@ if [ -n "${TAGGED}" ] && [ "${TAGGED}" != "None" ]; then
           continue
         fi
         ;;
+      arn:aws:ecs:*:cluster/*)
+        CLUSTER_STATUS=$(aws ecs describe-clusters --region "${AWS_REGION}" --clusters "${arn}" --query 'clusters[0].status' --output text 2>/dev/null || echo "MISSING")
+        if [ "${CLUSTER_STATUS}" = "INACTIVE" ] || [ "${CLUSTER_STATUS}" = "None" ] || [ "${CLUSTER_STATUS}" = "MISSING" ]; then
+          echo "OK [Tags/ECS]: ${arn} is ${CLUSTER_STATUS} (deleted cluster, non-billable)"
+          continue
+        fi
+        ;;
+      arn:aws:ec2:*:security-group/*)
+        SG_ID="${arn##*/}"
+        if ! aws ec2 describe-security-groups --region "${AWS_REGION}" --group-ids "${SG_ID}" >/dev/null 2>&1; then
+          echo "OK [Tags/EC2]: ${arn} is already deleted (stale tag index)"
+          continue
+        fi
+        ;;
     esac
     ACTIVE_TAGGED="${ACTIVE_TAGGED}${ACTIVE_TAGGED:+ }${arn}"
   done
