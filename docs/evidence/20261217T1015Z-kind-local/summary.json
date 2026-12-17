@@ -1,0 +1,209 @@
+{
+    "run_id":  "20261217T1015Z-kind-local",
+    "environment":  "local-kind",
+    "cluster_name":  "liveops-arena",
+    "commit":  "935c315",
+    "utc_window":  {
+                       "start_utc":  "2026-12-17T10:15:08Z",
+                       "end_utc":  "2026-12-17T10:24:19Z"
+                   },
+    "aws_spend_thb":  0,
+    "image":  {
+                  "tag":  "liveops-demo-api:v1.0.0-stable",
+                  "id":  "sha256:e54f5f2abb45cd9d4108b1a4fbe8edb2a626120db01c3e2177624abe14275ce9"
+              },
+    "gitops":  {
+                   "repo_url":  "https://github.com/MawinSkalet/LiveOps-Sandbox.git",
+                   "path":  "gitops/apps/demo-api",
+                   "synced_revision":  "935c3151d8e0bdc62e8b0b9e298ab01a1959c43f",
+                   "sync_status":  "Synced",
+                   "health_status":  "Healthy",
+                   "sync_during_hpa":  "Synced",
+                   "drift_event":  {
+                                       "detected_utc":  "2026-12-17T10:21:12Z",
+                                       "resolved_utc":  "2026-12-17T10:21:15Z",
+                                       "self_heal_seconds":  2.757,
+                                       "out_of_sync_seen":  false,
+                                       "mutation":  "resources.limits.cpu mutated 150m -\u003e 250m via kubectl patch",
+                                       "operation_message":  "successfully synced (all tasks run)",
+                                       "reason":  "Manual out-of-band Deployment CPU limit mutation (150m -\u003e 250m) reverted automatically to 150m by Argo CD selfHeal=true"
+                                   }
+               },
+    "pod_recovery":  {
+                         "victim_pod":  "liveops-demo-api-774668bff4-l2xbb",
+                         "victim_uid":  "3c82c4c6-455a-4027-ac3e-d20ba5bece14",
+                         "replacement_pod":  "liveops-demo-api-774668bff4-cswqq",
+                         "replacement_uid":  "b4b04007-4dc7-4908-ad44-82010c3bdc7e",
+                         "deleted_utc":  "2026-12-17T10:19:37.100Z",
+                         "recovered_utc":  "2026-12-17T10:19:46.511Z",
+                         "recovery_seconds":  9.411,
+                         "post_heal_checkout":  200
+                     },
+    "hpa_scaling":  {
+                        "min_replicas":  2,
+                        "max_replicas":  4,
+                        "target_cpu_pct":  50,
+                        "observed_peak_cpu_pct":  190,
+                        "observed_peak_replicas":  4,
+                        "k6_load_summary":  {
+                                                "target":  "http://host.docker.internal:18080",
+                                                "rps_configured":  200,
+                                                "duration_sec_configured":  55,
+                                                "max_vus_configured":  25,
+                                                "retries":  0,
+                                                "total_requests":  10992,
+                                                "status_2xx":  10992,
+                                                "status_non_2xx":  0,
+                                                "avg_ms":  1.93,
+                                                "p50_ms":  1.52,
+                                                "p95_ms":  2.6,
+                                                "checks_passed":  21984,
+                                                "checks_failed":  0
+                                            },
+                        "attempts":  [
+                                         {
+                                             "attempt":  1,
+                                             "k6_summary":  {
+                                                                "target":  "http://host.docker.internal:18080",
+                                                                "rps_configured":  200,
+                                                                "duration_sec_configured":  55,
+                                                                "max_vus_configured":  25,
+                                                                "retries":  0,
+                                                                "total_requests":  10992,
+                                                                "status_2xx":  10992,
+                                                                "status_non_2xx":  0,
+                                                                "avg_ms":  1.93,
+                                                                "p50_ms":  1.52,
+                                                                "p95_ms":  2.6,
+                                                                "checks_passed":  21984,
+                                                                "checks_failed":  0
+                                                            },
+                                             "peak_cpu":  190,
+                                             "peak_replicas":  4,
+                                             "samples":  [
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:19:52Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  4,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-vfk8n   1m    6Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:19:58Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  4,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   27m   5Mi ; liveops-demo-api-774668bff4-vfk8n   24m   10Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:03Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  4,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   27m   5Mi ; liveops-demo-api-774668bff4-vfk8n   24m   10Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:08Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  96,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   27m   5Mi ; liveops-demo-api-774668bff4-vfk8n   24m   10Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:13Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  96,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   37m   6Mi ; liveops-demo-api-774668bff4-vfk8n   58m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:19Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  2,
+                                                                 "cpu_utilization_pct":  96,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   37m   6Mi ; liveops-demo-api-774668bff4-vfk8n   58m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:24Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  190,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   37m   6Mi ; liveops-demo-api-774668bff4-vfk8n   58m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:29Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  190,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   34m   7Mi ; liveops-demo-api-774668bff4-vfk8n   51m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:35Z",
+                                                                 "current_replicas":  2,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  190,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   34m   7Mi ; liveops-demo-api-774668bff4-vfk8n   51m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:40Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  170,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   34m   7Mi ; liveops-demo-api-774668bff4-vfk8n   51m   11Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:45Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  170,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   32m   7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   51m   11Mi ; liveops-demo-api-774668bff4-xsthw   11m   1Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:50Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  170,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   32m   7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   51m   11Mi ; liveops-demo-api-774668bff4-xsthw   11m   1Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:20:56Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  166,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   12m   7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   33m   11Mi ; liveops-demo-api-774668bff4-xsthw   1m    1Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:21:01Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  166,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   12m   7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   33m   11Mi ; liveops-demo-api-774668bff4-xsthw   1m    1Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:21:06Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  47,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   12m   7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   33m   11Mi ; liveops-demo-api-774668bff4-xsthw   1m    1Mi"
+                                                             },
+                                                             {
+                                                                 "timestamp_utc":  "2026-12-17T10:21:11Z",
+                                                                 "current_replicas":  4,
+                                                                 "desired_replicas":  4,
+                                                                 "cpu_utilization_pct":  47,
+                                                                 "top_pods":  "liveops-demo-api-774668bff4-cswqq   1m    7Mi ; liveops-demo-api-774668bff4-qwdd2   1m    2Mi ; liveops-demo-api-774668bff4-vfk8n   33m   11Mi ; liveops-demo-api-774668bff4-xsthw   1m    1Mi"
+                                                             }
+                                                         ]
+                                         }
+                                     ]
+                    },
+    "monitoring":  {
+                       "prometheus_up_targets":  8,
+                       "prometheus_liveops_deploy_replicas":  2,
+                       "grafana_database_status":  "ok",
+                       "grafana_datasources":  [
+                                                   "Prometheus:prometheus"
+                                               ]
+                   },
+    "kind_teardown":  "verified_clean"
+}

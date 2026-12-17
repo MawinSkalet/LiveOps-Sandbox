@@ -1,0 +1,237 @@
+=== LiveOps Sandbox Phase 2A Pod Self-Healing & HPA Autoscaling Proof ===
+RunId: 20261217T1015Z-kind-local | Commit: 935c315 | Environment: local-kind (liveops-arena)
+Image: liveops-demo-api:v1.0.0-stable (sha256:e54f5f2abb45cd9d4108b1a4fbe8edb2a626120db01c3e2177624abe14275ce9)
+
+--- Baseline NodePort Probes ---
+/healthz -> HTTP 200
+/version -> HTTP 200 ({"commit":"935c315","executed_version":"v1.0.0-stable","failure_capable":false,"release":"v1.0.0-stable","runtime":"kind-local","service":"demo-api"})
+/checkout -> HTTP 200 (total_thb=980)
+
+--- Pod Self-Healing ---
+Deleted Pod:     liveops-demo-api-774668bff4-l2xbb (3c82c4c6-455a-4027-ac3e-d20ba5bece14) at 2026-12-17T10:19:37.100Z
+Replacement Pod: liveops-demo-api-774668bff4-cswqq (b4b04007-4dc7-4908-ad44-82010c3bdc7e) at 2026-12-17T10:19:46.511Z
+Measured Recovery: 9.411s | Post-Heal POST /checkout -> HTTP 200
+
+--- Baseline HPA & Top Pods ---
+NAME               REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+liveops-demo-api   Deployment/liveops-demo-api   cpu: 4%/50%   2         4         2          56s
+NAME                                CPU(cores)   MEMORY(bytes)   
+liveops-demo-api-774668bff4-vfk8n   1m           6Mi             
+
+--- Post-Load HPA & Pods ---
+NAME               REFERENCE                     TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+liveops-demo-api   Deployment/liveops-demo-api   cpu: 47%/50%   2         4         4          2m22s
+NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+liveops-demo-api-774668bff4-cswqq   1/1     Running   0          95s     10.244.0.16   liveops-arena-control-plane   <none>           <none>
+liveops-demo-api-774668bff4-qwdd2   1/1     Running   0          51s     10.244.0.17   liveops-arena-control-plane   <none>           <none>
+liveops-demo-api-774668bff4-vfk8n   1/1     Running   0          2m22s   10.244.0.15   liveops-arena-control-plane   <none>           <none>
+liveops-demo-api-774668bff4-xsthw   1/1     Running   0          51s     10.244.0.18   liveops-arena-control-plane   <none>           <none>
+
+--- k6 Load Output ---
+
+         /\      Grafana   /โ€พโ€พ/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   โ€พโ€พ\ 
+  /          \   |   (  |  (โ€พ)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: -
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 25 max VUs, 1m5s max duration (incl. graceful stop):
+              * hpa_load: 200.00 iterations/s for 55s (maxVUs: 10-25, gracefulStop: 10s)
+
+
+running (0m01.0s), 02/18 VUs, 185 complete and 0 interrupted iterations
+hpa_load   [   2% ] 02/18 VUs  01.0s/55s  200.00 iters/s
+
+running (0m02.0s), 02/18 VUs, 385 complete and 0 interrupted iterations
+hpa_load   [   4% ] 02/18 VUs  02.0s/55s  200.00 iters/s
+
+running (0m03.0s), 02/18 VUs, 585 complete and 0 interrupted iterations
+hpa_load   [   5% ] 02/18 VUs  03.0s/55s  200.00 iters/s
+
+running (0m04.0s), 02/18 VUs, 785 complete and 0 interrupted iterations
+hpa_load   [   7% ] 02/18 VUs  04.0s/55s  200.00 iters/s
+
+running (0m05.0s), 02/18 VUs, 985 complete and 0 interrupted iterations
+hpa_load   [   9% ] 02/18 VUs  05.0s/55s  200.00 iters/s
+
+running (0m06.0s), 02/18 VUs, 1185 complete and 0 interrupted iterations
+hpa_load   [  11% ] 02/18 VUs  06.0s/55s  200.00 iters/s
+
+running (0m07.0s), 02/18 VUs, 1385 complete and 0 interrupted iterations
+hpa_load   [  13% ] 02/18 VUs  07.0s/55s  200.00 iters/s
+
+running (0m08.0s), 02/18 VUs, 1585 complete and 0 interrupted iterations
+hpa_load   [  15% ] 02/18 VUs  08.0s/55s  200.00 iters/s
+
+running (0m09.0s), 02/18 VUs, 1785 complete and 0 interrupted iterations
+hpa_load   [  16% ] 02/18 VUs  09.0s/55s  200.00 iters/s
+
+running (0m10.0s), 02/18 VUs, 1985 complete and 0 interrupted iterations
+hpa_load   [  18% ] 02/18 VUs  10.0s/55s  200.00 iters/s
+
+running (0m11.0s), 02/18 VUs, 2185 complete and 0 interrupted iterations
+hpa_load   [  20% ] 02/18 VUs  11.0s/55s  200.00 iters/s
+
+running (0m12.0s), 02/18 VUs, 2385 complete and 0 interrupted iterations
+hpa_load   [  22% ] 02/18 VUs  12.0s/55s  200.00 iters/s
+
+running (0m13.0s), 02/18 VUs, 2585 complete and 0 interrupted iterations
+hpa_load   [  24% ] 02/18 VUs  13.0s/55s  200.00 iters/s
+
+running (0m14.0s), 02/18 VUs, 2785 complete and 0 interrupted iterations
+hpa_load   [  25% ] 02/18 VUs  14.0s/55s  200.00 iters/s
+
+running (0m15.0s), 02/18 VUs, 2985 complete and 0 interrupted iterations
+hpa_load   [  27% ] 02/18 VUs  15.0s/55s  200.00 iters/s
+
+running (0m16.0s), 02/18 VUs, 3185 complete and 0 interrupted iterations
+hpa_load   [  29% ] 02/18 VUs  16.0s/55s  200.00 iters/s
+
+running (0m17.0s), 02/18 VUs, 3385 complete and 0 interrupted iterations
+hpa_load   [  31% ] 02/18 VUs  17.0s/55s  200.00 iters/s
+
+running (0m18.0s), 02/18 VUs, 3585 complete and 0 interrupted iterations
+hpa_load   [  33% ] 02/18 VUs  18.0s/55s  200.00 iters/s
+
+running (0m19.0s), 01/18 VUs, 3786 complete and 0 interrupted iterations
+hpa_load   [  35% ] 01/18 VUs  19.0s/55s  200.00 iters/s
+
+running (0m20.0s), 02/18 VUs, 3985 complete and 0 interrupted iterations
+hpa_load   [  36% ] 02/18 VUs  20.0s/55s  200.00 iters/s
+
+running (0m21.0s), 02/18 VUs, 4185 complete and 0 interrupted iterations
+hpa_load   [  38% ] 02/18 VUs  21.0s/55s  200.00 iters/s
+
+running (0m22.0s), 02/18 VUs, 4385 complete and 0 interrupted iterations
+hpa_load   [  40% ] 02/18 VUs  22.0s/55s  200.00 iters/s
+
+running (0m23.0s), 02/18 VUs, 4585 complete and 0 interrupted iterations
+hpa_load   [  42% ] 02/18 VUs  23.0s/55s  200.00 iters/s
+
+running (0m24.0s), 02/18 VUs, 4785 complete and 0 interrupted iterations
+hpa_load   [  44% ] 02/18 VUs  24.0s/55s  200.00 iters/s
+
+running (0m25.0s), 02/18 VUs, 4985 complete and 0 interrupted iterations
+hpa_load   [  45% ] 02/18 VUs  25.0s/55s  200.00 iters/s
+
+running (0m26.0s), 02/18 VUs, 5185 complete and 0 interrupted iterations
+hpa_load   [  47% ] 02/18 VUs  26.0s/55s  200.00 iters/s
+
+running (0m27.0s), 02/18 VUs, 5385 complete and 0 interrupted iterations
+hpa_load   [  49% ] 02/18 VUs  27.0s/55s  200.00 iters/s
+
+running (0m28.0s), 01/18 VUs, 5586 complete and 0 interrupted iterations
+hpa_load   [  51% ] 01/18 VUs  28.0s/55s  200.00 iters/s
+
+running (0m29.0s), 01/18 VUs, 5786 complete and 0 interrupted iterations
+hpa_load   [  53% ] 01/18 VUs  29.0s/55s  200.00 iters/s
+
+running (0m30.0s), 02/18 VUs, 5985 complete and 0 interrupted iterations
+hpa_load   [  55% ] 02/18 VUs  30.0s/55s  200.00 iters/s
+
+running (0m31.0s), 02/18 VUs, 6185 complete and 0 interrupted iterations
+hpa_load   [  56% ] 02/18 VUs  31.0s/55s  200.00 iters/s
+
+running (0m32.0s), 02/18 VUs, 6385 complete and 0 interrupted iterations
+hpa_load   [  58% ] 02/18 VUs  32.0s/55s  200.00 iters/s
+
+running (0m33.0s), 02/18 VUs, 6585 complete and 0 interrupted iterations
+hpa_load   [  60% ] 02/18 VUs  33.0s/55s  200.00 iters/s
+
+running (0m34.0s), 02/18 VUs, 6785 complete and 0 interrupted iterations
+hpa_load   [  62% ] 02/18 VUs  34.0s/55s  200.00 iters/s
+
+running (0m35.0s), 02/18 VUs, 6985 complete and 0 interrupted iterations
+hpa_load   [  64% ] 02/18 VUs  35.0s/55s  200.00 iters/s
+
+running (0m36.0s), 02/18 VUs, 7185 complete and 0 interrupted iterations
+hpa_load   [  65% ] 02/18 VUs  36.0s/55s  200.00 iters/s
+
+running (0m37.0s), 02/18 VUs, 7385 complete and 0 interrupted iterations
+hpa_load   [  67% ] 02/18 VUs  37.0s/55s  200.00 iters/s
+
+running (0m38.0s), 02/18 VUs, 7585 complete and 0 interrupted iterations
+hpa_load   [  69% ] 02/18 VUs  38.0s/55s  200.00 iters/s
+
+running (0m39.0s), 02/18 VUs, 7785 complete and 0 interrupted iterations
+hpa_load   [  71% ] 02/18 VUs  39.0s/55s  200.00 iters/s
+
+running (0m40.0s), 02/18 VUs, 7985 complete and 0 interrupted iterations
+hpa_load   [  73% ] 02/18 VUs  40.0s/55s  200.00 iters/s
+
+running (0m41.0s), 02/18 VUs, 8185 complete and 0 interrupted iterations
+hpa_load   [  75% ] 02/18 VUs  41.0s/55s  200.00 iters/s
+
+running (0m42.0s), 02/18 VUs, 8385 complete and 0 interrupted iterations
+hpa_load   [  76% ] 02/18 VUs  42.0s/55s  200.00 iters/s
+
+running (0m43.0s), 02/18 VUs, 8585 complete and 0 interrupted iterations
+hpa_load   [  78% ] 02/18 VUs  43.0s/55s  200.00 iters/s
+
+running (0m44.0s), 02/18 VUs, 8785 complete and 0 interrupted iterations
+hpa_load   [  80% ] 02/18 VUs  44.0s/55s  200.00 iters/s
+
+running (0m45.0s), 02/18 VUs, 8985 complete and 0 interrupted iterations
+hpa_load   [  82% ] 02/18 VUs  45.0s/55s  200.00 iters/s
+
+running (0m46.0s), 02/18 VUs, 9185 complete and 0 interrupted iterations
+hpa_load   [  84% ] 02/18 VUs  46.0s/55s  200.00 iters/s
+
+running (0m47.0s), 02/18 VUs, 9385 complete and 0 interrupted iterations
+hpa_load   [  85% ] 02/18 VUs  47.0s/55s  200.00 iters/s
+
+running (0m48.0s), 02/18 VUs, 9585 complete and 0 interrupted iterations
+hpa_load   [  87% ] 02/18 VUs  48.0s/55s  200.00 iters/s
+
+running (0m49.0s), 02/18 VUs, 9785 complete and 0 interrupted iterations
+hpa_load   [  89% ] 02/18 VUs  49.0s/55s  200.00 iters/s
+
+running (0m50.0s), 02/18 VUs, 9985 complete and 0 interrupted iterations
+hpa_load   [  91% ] 02/18 VUs  50.0s/55s  200.00 iters/s
+
+running (0m51.0s), 01/18 VUs, 10186 complete and 0 interrupted iterations
+hpa_load   [  93% ] 01/18 VUs  51.0s/55s  200.00 iters/s
+
+running (0m52.0s), 02/18 VUs, 10385 complete and 0 interrupted iterations
+hpa_load   [  95% ] 02/18 VUs  52.0s/55s  200.00 iters/s
+
+running (0m53.0s), 02/18 VUs, 10585 complete and 0 interrupted iterations
+hpa_load   [  96% ] 02/18 VUs  53.0s/55s  200.00 iters/s
+
+running (0m54.0s), 02/18 VUs, 10785 complete and 0 interrupted iterations
+hpa_load   [  98% ] 02/18 VUs  54.0s/55s  200.00 iters/s
+
+running (0m55.0s), 02/18 VUs, 10985 complete and 0 interrupted iterations
+hpa_load   [ 100% ] 02/18 VUs  55.0s/55s  200.00 iters/s
+
+=== LiveOps Sandbox Local kind HPA Load Summary ===
+Target: http://host.docker.internal:18080
+Configured Cap: 200 RPS, 55s, maxVUs=25, retries=0
+Total Requests: 10992 (2xx=10992, non-2xx=0)
+Latency (ms): avg=1.93, p50=1.52, p95=2.6
+Checks: passed=21984, failed=0
+===LIVEOPS_K6_K8S_JSON_START===
+{
+  "target": "http://host.docker.internal:18080",
+  "rps_configured": 200,
+  "duration_sec_configured": 55,
+  "max_vus_configured": 25,
+  "retries": 0,
+  "total_requests": 10992,
+  "status_2xx": 10992,
+  "status_non_2xx": 0,
+  "avg_ms": 1.93,
+  "p50_ms": 1.52,
+  "p95_ms": 2.6,
+  "checks_passed": 21984,
+  "checks_failed": 0
+}
+===LIVEOPS_K6_K8S_JSON_END===
+
+running (0m55.0s), 00/18 VUs, 10992 complete and 0 interrupted iterations
+hpa_load โ“ [ 100% ] 00/18 VUs  55s  200.00 iters/s

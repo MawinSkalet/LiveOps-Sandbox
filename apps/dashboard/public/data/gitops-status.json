@@ -1,9 +1,9 @@
 {
   "cluster_mode": "sleeping",
   "desired": {
-    "git_commit": "21dac15",
+    "git_commit": "935c315",
     "path": "gitops/apps/demo-api",
-    "image_digest": "sha256:c4983e8500fc8da190ed9188a26c42943d6352b5ec01ec409f958f4d48e42ed2",
+    "image_digest": "sha256:e54f5f2abb45cd9d4108b1a4fbe8edb2a626120db01c3e2177624abe14275ce9",
     "replicas": 2
   },
   "live": {
@@ -13,7 +13,13 @@
     "replicas": 0,
     "drift_detected": false
   },
-  "last_sync_utc": "unavailable",
-  "self_heal_events": [],
-  "note": "Scheduled for Phase 2A local kind rehearsal; AWS EKS remains off by default for THB 0 FinOps."
+  "last_sync_utc": "2026-12-17T10:24:19Z",
+  "self_heal_events": [
+    {
+      "detected_utc": "2026-12-17T10:21:12Z",
+      "resolved_utc": "2026-12-17T10:21:15Z",
+      "reason": "Manual out-of-band Deployment CPU limit mutation (150m -> 250m) reverted automatically to 150m by Argo CD selfHeal=true"
+    }
+  ],
+  "note": "Verified on local Kubernetes (kind) Run 20261217T1015Z-kind-local (THB 0 AWS spend): Pod self-heal in 9.411s, HPA scaled 2 -> 4 replicas (190% peak CPU under 200 RPS k6 burst), Argo CD drift self-heal in 2.757s, Prometheus (8 up targets) & Grafana healthy. Local kind deleted cleanly; AWS EKS remains off ($0.00/hr)."
 }

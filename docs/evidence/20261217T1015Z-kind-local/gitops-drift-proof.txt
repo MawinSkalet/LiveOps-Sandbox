@@ -1,0 +1,33 @@
+=== LiveOps Sandbox Phase 2A Argo CD Drift Self-Heal & Observability Proof ===
+RunId: 20261217T1015Z-kind-local | Commit: 935c315 | Argo CD Synced Revision: 935c3151d8e0bdc62e8b0b9e298ab01a1959c43f
+Drift Injected UTC: 2026-12-17T10:21:12Z (resources.limits.cpu 150m -> 250m via kubectl patch)
+Drift Resolved UTC: 2026-12-17T10:21:15Z (self_heal_seconds=2.757s, OutOfSyncSeen=False)
+Operation Message: successfully synced (all tasks run)
+
+--- Prometheus & Grafana Verification ---
+Prometheus up targets (count(up==1)): 8
+Prometheus kube_deployment_status_replicas{namespace='liveops'}: 2
+Grafana /api/health database: ok
+Grafana datasources: Prometheus:prometheus
+
+--- Cluster Pods Snapshot (Before Cleanup) ---
+NAMESPACE            NAME                                                  READY   STATUS    RESTARTS       AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+argocd               argocd-application-controller-0                       1/1     Running   0              7m8s    10.244.0.13   liveops-arena-control-plane   <none>           <none>
+argocd               argocd-redis-848f9f6d7d-rfznd                         1/1     Running   0              7m8s    10.244.0.11   liveops-arena-control-plane   <none>           <none>
+argocd               argocd-repo-server-7f6f5b8d4f-sqbsq                   1/1     Running   0              7m8s    10.244.0.9    liveops-arena-control-plane   <none>           <none>
+argocd               argocd-server-979884b4-b9bdh                          1/1     Running   0              7m8s    10.244.0.12   liveops-arena-control-plane   <none>           <none>
+kube-system          coredns-668d6bf9bc-dzdbj                              1/1     Running   0              8m24s   10.244.0.4    liveops-arena-control-plane   <none>           <none>
+kube-system          coredns-668d6bf9bc-vbms8                              1/1     Running   0              8m24s   10.244.0.3    liveops-arena-control-plane   <none>           <none>
+kube-system          etcd-liveops-arena-control-plane                      1/1     Running   0              8m31s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          kindnet-5x6sw                                         1/1     Running   0              8m25s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          kube-apiserver-liveops-arena-control-plane            1/1     Running   0              8m31s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          kube-controller-manager-liveops-arena-control-plane   1/1     Running   1 (2m3s ago)   8m31s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          kube-proxy-jjt9h                                      1/1     Running   0              8m25s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          kube-scheduler-liveops-arena-control-plane            1/1     Running   1 (2m2s ago)   8m31s   172.18.0.2    liveops-arena-control-plane   <none>           <none>
+kube-system          metrics-server-bdc5f96b8-d44ll                        1/1     Running   0              7m51s   10.244.0.6    liveops-arena-control-plane   <none>           <none>
+liveops              liveops-demo-api-774668bff4-cswqq                     1/1     Running   0              4m42s   10.244.0.16   liveops-arena-control-plane   <none>           <none>
+liveops              liveops-demo-api-774668bff4-vfk8n                     1/1     Running   0              5m29s   10.244.0.15   liveops-arena-control-plane   <none>           <none>
+local-path-storage   local-path-provisioner-7dc846544d-ttqpl               1/1     Running   0              8m24s   10.244.0.2    liveops-arena-control-plane   <none>           <none>
+monitoring           grafana-679795584c-k2km4                              1/1     Running   0              87s     10.244.0.24   liveops-arena-control-plane   <none>           <none>
+monitoring           prometheus-kube-state-metrics-678c74fc88-drsrt        1/1     Running   0              2m53s   10.244.0.22   liveops-arena-control-plane   <none>           <none>
+monitoring           prometheus-server-6cf6869c86-hswfp                    2/2     Running   0              2m53s   10.244.0.23   liveops-arena-control-plane   <none>           <none>

@@ -58,9 +58,24 @@ export function GitOpsPanel({ gitops }: GitOpsPanelProps) {
       </div>
 
       <div style={{ marginTop: '10px', fontSize: '12px', color: 'var(--text-muted)' }}>
-        {gitops.self_heal_events.length === 0
-          ? gitops.note || 'No self-heal events recorded yet (scheduled for Phase 2A local kind rehearsal).'
-          : `${gitops.self_heal_events.length} drift self-heal event(s) recorded.`}
+        {gitops.self_heal_events.length === 0 ? (
+          gitops.note || 'No self-heal events recorded yet (scheduled for Phase 2A local kind rehearsal).'
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {gitops.last_sync_utc && gitops.last_sync_utc !== 'unavailable' && (
+              <div className="mono">Last Verified Sync (UTC): {gitops.last_sync_utc}</div>
+            )}
+            {gitops.note && <div>{gitops.note}</div>}
+            {gitops.self_heal_events.map((ev) => (
+              <div key={`${ev.detected_utc}-${ev.resolved_utc}`} className="sub-box" style={{ marginBottom: 0 }}>
+                <div className="mono" style={{ fontWeight: 700, color: 'var(--text)' }}>
+                  {ev.detected_utc} -&gt; {ev.resolved_utc}
+                </div>
+                <div style={{ marginTop: '4px' }}>{ev.reason}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -281,6 +281,41 @@ describe('LiveOps Sandbox Dashboard', () => {
     expect(screen.getByText(/Sync: Unknown/i)).toBeInTheDocument();
   });
 
+  it('renders recorded Phase 2A local kind drift self-heal timestamps and reason while sleeping', () => {
+    const mockRecordedGitOps: GitOpsStatusDocument = {
+      cluster_mode: 'sleeping',
+      desired: {
+        git_commit: '935c315',
+        path: 'gitops/apps/demo-api',
+        image_digest: 'sha256:e54f5f2abb45cd9d4108b1a4fbe8edb2a626120db01c3e2177624abe14275ce9',
+        replicas: 2,
+      },
+      live: {
+        sync_status: 'Unknown',
+        health_status: 'Sleeping',
+        image_digest: 'none',
+        replicas: 0,
+        drift_detected: false,
+      },
+      last_sync_utc: '2026-12-17T10:24:19Z',
+      self_heal_events: [
+        {
+          detected_utc: '2026-12-17T10:21:12Z',
+          resolved_utc: '2026-12-17T10:21:15Z',
+          reason: 'Manual out-of-band Deployment CPU limit mutation (150m -> 250m) reverted automatically to 150m by Argo CD selfHeal=true',
+        },
+      ],
+      note: 'Verified on local Kubernetes (kind) Run 20261217T1015Z-kind-local (THB 0 AWS spend).',
+    };
+
+    render(<GitOpsPanel gitops={mockRecordedGitOps} />);
+
+    expect(screen.getByText(/Cluster Sleeping · FinOps \(\$0\.00\/hr\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Last Verified Sync \(UTC\): 2026-12-17T10:24:19Z/i)).toBeInTheDocument();
+    expect(screen.getByText(/2026-12-17T10:21:12Z -> 2026-12-17T10:21:15Z/i)).toBeInTheDocument();
+    expect(screen.getByText(/Manual out-of-band Deployment CPU limit mutation/i)).toBeInTheDocument();
+  });
+
   it('renders verified Phase 1D AWS canary split and recovery offline when aws_session is present', async () => {
     const mockWithAws: RecordedEvidence = {
       ...MOCK_RECORDED,
