@@ -376,7 +376,33 @@ describe('LiveOps Sandbox Dashboard', () => {
     expect(screen.getByText(/Verified AWS Lambda Session \(demo01\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Recorded AWS Canary Split & Rollback Timeline/i)).toBeInTheDocument();
 
+    const navLandmark = screen.getByRole('navigation', { name: 'Dashboard sections' });
+    expect(navLandmark).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Canary & Rollback' })).toHaveAttribute('href', '#telemetry');
+
+    const timelineCells = document.querySelectorAll('table.responsive-table td[data-label]');
+    expect(timelineCells.length).toBeGreaterThanOrEqual(12);
+
+    const summaryToggle = screen.getByText(/Inspect Raw Evidence JSON \(20261216T1752Z-aws-lambda-01\)/i);
+    const detailsEl = summaryToggle.closest('details');
+    expect(detailsEl).not.toBeNull();
+    expect(detailsEl).not.toHaveAttribute('open');
+    fireEvent.click(summaryToggle);
+    expect(detailsEl).toHaveAttribute('open');
+
     const calledUrls = fetchMock.mock.calls.map((c) => String(c[0]));
     expect(calledUrls.every((u) => u.startsWith('./data/'))).toBe(true);
+  });
+
+  it('keeps Raw Evidence JSON collapsed by default in standard offline mode and expands on toggle', async () => {
+    render(<App />);
+
+    const summaryToggle = await screen.findByText(/Inspect Raw Evidence JSON \(local-phase1a-20261216T130507Z\)/i);
+    const detailsEl = summaryToggle.closest('details');
+    expect(detailsEl).not.toBeNull();
+    expect(detailsEl).not.toHaveAttribute('open');
+
+    fireEvent.click(summaryToggle);
+    expect(detailsEl).toHaveAttribute('open');
   });
 });

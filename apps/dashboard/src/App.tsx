@@ -128,6 +128,52 @@ export function App() {
     }
   }
 
+  const workspaceSection = (
+    <section id="workspace" className="workspace-grid" aria-label="Checkout and Operator Controls">
+      <PublicCheckoutPanel
+        mode={mode}
+        target={target}
+        onTargetChange={setTarget}
+        quantity={quantity}
+        onQuantityChange={setQuantity}
+        busy={busy}
+        errorMsg={errorMsg}
+        lastSample={lastSample}
+        recorded={recorded}
+        onSendCheckout={() => runAction(() => sendPublicCheckout(mode, target, quantity))}
+        onSendInvalid={() => runAction(() => sendInvalidCheckout(mode, target))}
+      />
+
+      <OperatorControlPanel
+        mode={mode}
+        target={target}
+        operatorToken={operatorToken}
+        onOperatorTokenChange={setOperatorToken}
+        controlToken={controlToken}
+        onControlTokenChange={setControlToken}
+        controlStatus={controlStatus}
+        controlResult={controlResult}
+        controlError={controlError}
+        busy={busy}
+        sampleCount={samples.length}
+        onProbeFault={(probeTarget) =>
+          runAction(() => sendOperatorFaultProbe(mode, probeTarget, quantity, operatorToken))
+        }
+        onTestSpoofedPublic={() => runAction(() => sendSpoofedFaultCheckout(mode, target, quantity))}
+        onClearSamples={() => {
+          setSamples([]);
+          setErrorMsg(null);
+        }}
+        onRefreshControlStatus={refreshControl}
+        onShiftCanary={() => runControlMutation(() => shiftControlTraffic(mode, controlToken, 10))}
+        onRollback={() => runControlMutation(() => triggerControlRollback(mode, controlToken))}
+        onStartLoadTest={() => runControlMutation(() => startControlLoadTest(mode, controlToken))}
+        onStopLoadTest={() => runControlMutation(() => stopControlLoadTest(mode, controlToken))}
+        onTestUnauthorized={() => runControlMutation(() => testControlUnauthorized(mode))}
+      />
+    </section>
+  );
+
   return (
     <div className="app-container">
       <HeaderBar
@@ -142,57 +188,37 @@ export function App() {
         commitLabel={recorded ? recorded.commit : 'local'}
       />
 
-      <MetricsStrip mode={mode} summary={summary} recorded={recorded} />
+      <main className="main-stack">
+        <MetricsStrip mode={mode} summary={summary} recorded={recorded} />
 
-      <section className="workspace-grid">
-        <PublicCheckoutPanel
-          mode={mode}
-          target={target}
-          onTargetChange={setTarget}
-          quantity={quantity}
-          onQuantityChange={setQuantity}
-          busy={busy}
-          errorMsg={errorMsg}
-          lastSample={lastSample}
-          recorded={recorded}
-          onSendCheckout={() => runAction(() => sendPublicCheckout(mode, target, quantity))}
-          onSendInvalid={() => runAction(() => sendInvalidCheckout(mode, target))}
-        />
+        {mode === 'offline' ? (
+          <>
+            <TelemetryPanel mode={mode} samples={samples} recorded={recorded} />
+            {workspaceSection}
+          </>
+        ) : (
+          <>
+            {workspaceSection}
+            <TelemetryPanel mode={mode} samples={samples} recorded={recorded} />
+          </>
+        )}
 
-        <OperatorControlPanel
-          mode={mode}
-          target={target}
-          operatorToken={operatorToken}
-          onOperatorTokenChange={setOperatorToken}
-          controlToken={controlToken}
-          onControlTokenChange={setControlToken}
-          controlStatus={controlStatus}
-          controlResult={controlResult}
-          controlError={controlError}
-          busy={busy}
-          sampleCount={samples.length}
-          onProbeFault={(probeTarget) =>
-            runAction(() => sendOperatorFaultProbe(mode, probeTarget, quantity, operatorToken))
-          }
-          onTestSpoofedPublic={() => runAction(() => sendSpoofedFaultCheckout(mode, target, quantity))}
-          onClearSamples={() => {
-            setSamples([]);
-            setErrorMsg(null);
-          }}
-          onRefreshControlStatus={refreshControl}
-          onShiftCanary={() => runControlMutation(() => shiftControlTraffic(mode, controlToken, 10))}
-          onRollback={() => runControlMutation(() => triggerControlRollback(mode, controlToken))}
-          onStartLoadTest={() => runControlMutation(() => startControlLoadTest(mode, controlToken))}
-          onStopLoadTest={() => runControlMutation(() => stopControlLoadTest(mode, controlToken))}
-          onTestUnauthorized={() => runControlMutation(() => testControlUnauthorized(mode))}
-        />
-      </section>
+        <CiGatesPanel ciStatus={ciStatus} />
 
-      <TelemetryPanel mode={mode} samples={samples} recorded={recorded} />
+        <GitOpsPanel gitops={gitops} />
+      </main>
 
-      <CiGatesPanel ciStatus={ciStatus} />
-
-      <GitOpsPanel gitops={gitops} />
+      <footer className="app-footer">
+        <span>LiveOps Sandbox · Static Read-Only Portfolio Showcase · Zero Always-On Cloud Compute</span>
+        <a
+          className="link-inline"
+          href="https://github.com/MawinSkalet/LiveOps-Sandbox"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub Repository
+        </a>
+      </footer>
     </div>
   );
 }

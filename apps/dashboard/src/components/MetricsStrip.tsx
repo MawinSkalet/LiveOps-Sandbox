@@ -16,8 +16,8 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
     const aws = recorded?.aws_session;
     if (aws) {
       return (
-        <section className="kpi-grid" aria-label="Offline Portfolio Metrics">
-          <article className="card">
+        <section id="overview" className="kpi-grid" aria-label="Offline Portfolio Metrics">
+          <article className="card kpi-card kpi-card--info">
             <div className="kpi-label">
               <span>Runtime State</span>
               <span className="mono">AWS</span>
@@ -28,12 +28,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
             </div>
           </article>
 
-          <article className="card">
+          <article className="card kpi-card kpi-card--success">
             <div className="kpi-label">
               <span>AWS Canary 90/10</span>
               <span className="mono">{aws.region}</span>
             </div>
-            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+            <div className="kpi-value kpi-value--success mono">
               {aws.observed_stable_requests} / {aws.observed_candidate_requests}
             </div>
             <div className="kpi-sub mono">
@@ -41,12 +41,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
             </div>
           </article>
 
-          <article className="card">
+          <article className="card kpi-card kpi-card--success">
             <div className="kpi-label">
               <span>Measured Rollback</span>
               <span className="mono">Lambda Alias</span>
             </div>
-            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+            <div className="kpi-value kpi-value--success mono">
               {aws.recovery_seconds}s
             </div>
             <div className="kpi-sub mono">
@@ -54,12 +54,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
             </div>
           </article>
 
-          <article className="card">
+          <article className="card kpi-card kpi-card--success">
             <div className="kpi-label">
               <span>Active Cloud Cost</span>
               <span className="mono">FinOps</span>
             </div>
-            <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+            <div className="kpi-value kpi-value--success mono">
               THB {recorded?.cash_charged_thb ?? 0}
             </div>
             <div className="kpi-sub mono">
@@ -75,8 +75,8 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
       : 'Loading recorded snapshot';
 
     return (
-      <section className="kpi-grid" aria-label="Offline Portfolio Metrics">
-        <article className="card">
+      <section id="overview" className="kpi-grid" aria-label="Offline Portfolio Metrics">
+        <article className="card kpi-card kpi-card--neutral">
           <div className="kpi-label">
             <span>Runtime State</span>
             <span className="mono">AWS</span>
@@ -85,12 +85,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
           <div className="kpi-sub">Zero requests sent to AWS or local containers</div>
         </article>
 
-        <article className="card">
+        <article className="card kpi-card kpi-card--success">
           <div className="kpi-label">
             <span>Latest Verified Run</span>
             <span className="mono">Local</span>
           </div>
-          <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+          <div className="kpi-value kpi-value--success mono">
             {checksText}
           </div>
           <div className="kpi-sub mono">
@@ -98,7 +98,7 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
           </div>
         </article>
 
-        <article className="card">
+        <article className="card kpi-card kpi-card--info">
           <div className="kpi-label">
             <span>Cloud Session</span>
             <span className="mono">Phase 1D</span>
@@ -107,12 +107,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
           <div className="kpi-sub">Scheduled after Phase 1C Terraform setup</div>
         </article>
 
-        <article className="card">
+        <article className="card kpi-card kpi-card--success">
           <div className="kpi-label">
             <span>Active Cloud Cost</span>
             <span className="mono">FinOps</span>
           </div>
-          <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+          <div className="kpi-value kpi-value--success mono">
             THB 0
           </div>
           <div className="kpi-sub mono">
@@ -124,8 +124,8 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
   }
 
   return (
-    <section className="kpi-grid" aria-label="Live Local Session Metrics">
-      <article className="card">
+    <section id="overview" className="kpi-grid" aria-label="Live Local Session Metrics">
+      <article className="card kpi-card kpi-card--info">
         <div className="kpi-label">
           <span>Requests Sampled</span>
           <span className="mono">Local</span>
@@ -136,12 +136,12 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
         <div className="kpi-sub mono">{releaseBreakdown}</div>
       </article>
 
-      <article className="card">
+      <article className="card kpi-card kpi-card--success">
         <div className="kpi-label">
           <span>Successful (2xx)</span>
           <span className="mono">HTTP</span>
         </div>
-        <div className="kpi-value mono" style={{ color: 'var(--success)' }}>
+        <div className="kpi-value kpi-value--success mono">
           {summary.totalRequests === 0 ? '—' : summary.successCount}
         </div>
         <div className="kpi-sub">
@@ -149,21 +149,19 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
         </div>
       </article>
 
-      <article className="card">
+      <article className="card kpi-card kpi-card--neutral">
         <div className="kpi-label">
           <span>HTTP Errors</span>
           <span className="mono">4xx / 5xx</span>
         </div>
         <div
-          className="kpi-value mono"
-          style={{
-            color:
-              summary.serverErrorCount > 0
-                ? 'var(--danger)'
-                : summary.httpErrorCount > 0
-                  ? 'var(--warning)'
-                  : undefined,
-          }}
+          className={`kpi-value mono ${
+            summary.serverErrorCount > 0
+              ? 'kpi-value--danger'
+              : summary.httpErrorCount > 0
+                ? 'kpi-value--warning'
+                : ''
+          }`}
         >
           {summary.totalRequests === 0 ? '—' : `${summary.httpErrorCount} (${summary.errorRatePct}%)`}
         </div>
@@ -174,7 +172,7 @@ export function MetricsStrip({ mode, summary, recorded }: MetricsStripProps) {
         </div>
       </article>
 
-      <article className="card">
+      <article className="card kpi-card kpi-card--info">
         <div className="kpi-label">
           <span>p95 Latency</span>
           <span className="mono">Client</span>

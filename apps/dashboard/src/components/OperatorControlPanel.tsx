@@ -50,7 +50,7 @@ export function OperatorControlPanel({
     <article className="card" aria-label="Operator Control Plane">
       <div className="panel-head">
         <h2 className="panel-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
@@ -62,9 +62,32 @@ export function OperatorControlPanel({
       </div>
 
       {mode === 'offline' ? (
-        <div className="empty-state">
-          Operator fault probes, traffic shifting, and load tests are disabled while AWS is offline.
-          Switch to <strong>Local Live</strong> to test the local candidate fault boundary and <code className="mono">apps/control-api</code>.
+        <div>
+          <div className="empty-state">
+            Operator fault probes, traffic shifting, and load tests are disabled while AWS is offline.
+            Switch to <strong>Local Live</strong> to test the local candidate fault boundary and <code className="mono">apps/control-api</code>.
+          </div>
+
+          <div className="guardrail-list">
+            <div className="guardrail-item">
+              <div className="guardrail-title">1. Public Fault-Header Stripping</div>
+              <div className="guardrail-desc">
+                API Gateway removes <code className="mono">X-LiveOps-Fault-Mode</code> and <code className="mono">X-LiveOps-Test-Token</code> on public <code className="mono">POST /checkout</code> so visitors always receive HTTP 200.
+              </div>
+            </div>
+            <div className="guardrail-item">
+              <div className="guardrail-title">2. Cognito TOTP MFA + Operator JWT</div>
+              <div className="guardrail-desc">
+                Privileged probes (<code className="mono">POST /test/checkout</code>) and traffic mutations reject anonymous callers with <code className="mono">HTTP 401</code>.
+              </div>
+            </div>
+            <div className="guardrail-item">
+              <div className="guardrail-title">3. Atomic DynamoDB Cooldown &amp; Rollback Safety</div>
+              <div className="guardrail-desc">
+                Bounded load jobs enforce a 5-minute cooldown and daily quota lock while keeping emergency <code className="mono">Rollback</code> unlocked at all times.
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <div>
@@ -110,9 +133,9 @@ export function OperatorControlPanel({
             </button>
           </div>
 
-          <div className="sub-box" style={{ marginBottom: 0 }}>
-            <div className="panel-head" style={{ marginBottom: '8px' }}>
-              <span className="mono" style={{ fontSize: '12.5px', fontWeight: 700 }}>
+          <div className="sub-box">
+            <div className="panel-head" style={{ marginBottom: '10px' }}>
+              <span className="section-subtitle mono">
                 Control Plane (apps/control-api :8083)
               </span>
               <button type="button" disabled={busy} onClick={onRefreshControlStatus}>
@@ -120,7 +143,7 @@ export function OperatorControlPanel({
               </button>
             </div>
 
-            <div className="field-group" style={{ marginBottom: '8px' }}>
+            <div className="field-group">
               <label htmlFor="control-bearer-input" className="field-label">
                 Control Bearer Token (<code className="mono">Authorization: Bearer ...</code>)
               </label>
@@ -134,20 +157,22 @@ export function OperatorControlPanel({
               />
             </div>
 
-            <div className="mono" style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginBottom: '8px' }}>
+            <div className="kv-card mono" style={{ fontSize: '0.8125rem', marginBottom: '12px' }}>
               {controlStatus ? (
-                <div>
+                <div className="break-anywhere">
                   Weight: {controlStatus.configured_weights.stable_pct}% / {controlStatus.configured_weights.candidate_pct}% · Lock:{' '}
                   {controlStatus.active_job ? `Running (${controlStatus.active_job.job_id})` : 'Idle'} · Cooldown:{' '}
                   {controlStatus.cooldown_remaining_sec > 0 ? `${controlStatus.cooldown_remaining_sec}s` : 'Ready'} · Daily Runs:{' '}
                   {controlStatus.daily_runs_used}/{controlStatus.daily_runs_limit}
                 </div>
               ) : (
-                <div>Status not queried yet (start stack via <code className="mono">make local-up</code> and click Refresh Status).</div>
+                <div className="break-anywhere">
+                  Status not queried yet (start stack via <code className="mono">make local-up</code> and click Refresh Status).
+                </div>
               )}
             </div>
 
-            <div className="button-row" style={{ marginBottom: '8px' }}>
+            <div className="button-row">
               <button type="button" disabled={busy} onClick={onShiftCanary}>
                 Shift 90/10 Canary
               </button>
@@ -169,7 +194,7 @@ export function OperatorControlPanel({
 
             {controlResult && (
               <div
-                className={`${controlResult.httpStatus >= 400 ? 'error-banner' : 'notice-banner'} mono`}
+                className={`${controlResult.httpStatus >= 400 ? 'error-banner' : 'info-banner'} mono`}
                 style={{ marginBottom: 0 }}
               >
                 HTTP {controlResult.httpStatus} ·{' '}
