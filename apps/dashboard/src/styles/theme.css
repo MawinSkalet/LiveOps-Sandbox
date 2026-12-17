@@ -231,7 +231,7 @@ button:disabled {
   line-height: 1.35;
   white-space: normal;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .pill-success {
@@ -423,15 +423,20 @@ button:disabled {
 }
 
 .kpi-label {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
   font-weight: 700;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+}
+
+.kpi-label .mono {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .kpi-value {
@@ -483,8 +488,13 @@ button:disabled {
   font-weight: 700;
   line-height: 1.35;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+}
+
+.panel-title svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .section-subtitle {
@@ -940,7 +950,7 @@ table.responsive-table tr:last-child td {
 /* CI/CD & GitOps Grids */
 .gate-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -957,6 +967,11 @@ table.responsive-table tr:last-child td {
   font-size: 0.875rem;
   font-weight: 600;
   min-width: 0;
+}
+
+.gate-item .pill {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .gate-name {
