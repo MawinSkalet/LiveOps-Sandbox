@@ -98,7 +98,13 @@
         "account_plan_status": "ACTIVE",
         "remaining_credits_usd": 140,
         "post_teardown_remaining_credits_usd": 140,
+        "phase3_reconciliation_utc": "2026-12-17T10:30:14Z",
+        "phase3_remaining_credits_usd": 139.983695,
+        "observed_credit_delta_usd": 0.016305,
+        "cost_explorer_window": "2026-12-01 to 2026-12-18",
+        "cost_explorer_unblended_usd": "0",
+        "cost_explorer_net_unblended_usd": "0",
         "out_of_pocket_charged_thb": 0,
-        "billing_note": "Verified via aws freetier get-account-plan-state immediately before and after session; final AWS Cost Explorer/billing reconciliation may lag 24-48 hours."
+        "billing_note": "Follow-up verification at 2026-12-17T10:30:14Z confirmed FREE/ACTIVE plan with $139.983695 USD remaining credits ($0.016305 USD pre-credit delta from $140.0 USD), Cost Explorer UnblendedCost/NetUnblendedCost=$0 USD, and THB 0 cash charged."
     }
 }

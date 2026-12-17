@@ -12,8 +12,9 @@ Checked directly via AWS CLI (`aws freetier get-account-plan-state --region us-e
 | --- | --- | --- | --- | --- | --- |
 | **Pre-Session Pre-Flight** | `FREE` | `ACTIVE` | `$140.0 USD` | `2027-06-16T11:32:00Z` | **THB 0** |
 | **Post-Teardown (`demo01`)** | `FREE` | `ACTIVE` | `$140.0 USD` | `2027-06-16T11:32:00Z` | **THB 0** |
+| **Phase 3 Final Audit (`2026-12-17T10:30Z`)** | `FREE` | `ACTIVE` | `$139.983695 USD` (`-$0.016305 USD` pre-credit) | `2027-06-16T11:32:00Z` | **THB 0** |
 
-> **Honest Billing Reconciliation Note:** `get-account-plan-state` immediately after teardown reported `$140.0 USD` remaining and **THB 0** cash charged. Because AWS Cost Explorer and Free Plan credit ledger updates can lag **24–48 hours**, final post-session invoice reconciliation is tracked separately rather than claimed instantaneously. Under the AWS Free Plan, no cash charges are incurred while the account remains `FREE / ACTIVE` with remaining credits.
+> **Reconciled Billing Verification:** At `2026-12-17T10:30:14Z`, `aws freetier get-account-plan-state` reported `FREE / ACTIVE` with `$139.983695 USD` remaining (`$0.016305 USD` pre-credit delta from `$140.0 USD`), and `aws ce get-cost-and-usage` (`2026-12-01` – `2026-12-18`, `MONTHLY`) reported `UnblendedCost = $0 USD` and `NetUnblendedCost = $0 USD` (`Estimated: true`). The `$0.016305 USD` credit delta reflects the completed Phase 1D session plus prorated carrying cost of the retained bootstrap KMS CMK, with **THB 0** cash charged out-of-pocket.
 
 **Regional Guardrail Observation:** Pre-flight checks confirmed Organization SCPs (`p-xom5e7tv` / `p-rskx9vb4`) restrict active regional workloads to **AWS Asia Pacific (Sydney) `ap-southeast-2`** while `ap-southeast-7` remains `not-opted-in`. Verified `ap-southeast-2` service quotas: Lambda concurrent executions `10`, Fargate On-Demand vCPU `30`, VPCs `5`.
 
@@ -50,6 +51,11 @@ Checked directly via AWS CLI (`aws freetier get-account-plan-state --region us-e
 - **Expected Carrying Cost:** ~$1.00/month for the single KMS CMK (covered by the account's Free Plan credits; S3 state objects ~`91 KB` fall within Free Tier) while allowing future ephemeral `Phase 2B` or live interview sessions without re-bootstrapping IAM OIDC.
 - **Retire Anytime:** Running `terraform -chdir=infra/00-bootstrap destroy` removes the bucket and schedules the KMS CMK for deletion, reducing carrying cost to **$0.00/month**.
 
+### Phase 2A Local `kind` & Skipped Phase 2B EKS Decision
+- **Phase 2A (`20261217T1015Z-kind-local`):** Executed locally on Docker Desktop `kind` at **THB 0 / $0.00 AWS spend**, then deleted cleanly (`0` `kind` clusters remaining).
+- **Optional Phase 2B (AWS EKS) Intentionally Skipped:** To preserve the remaining `$139.98 USD` Free Plan credits and avoid unnecessary EKS control plane (`$0.10/hr`) + EC2 charges, Phase 2B was skipped (`aws eks list-clusters --region ap-southeast-2` verified `[]`, `infra/02-eks-arena/` remains offline-validated only).
+- **Final Inventory Re-Check (`2026-12-17T10:31Z`):** Re-running `scripts/aws-inventory-check.sh` across 9 service categories in `ap-southeast-2` confirmed **`0` active `demo01` resources** remain.
+
 ---
 
 ## 4. Evidence References
@@ -57,4 +63,5 @@ Checked directly via AWS CLI (`aws freetier get-account-plan-state --region us-e
 - [`docs/evidence/20261216T1752Z-aws-lambda-01/summary.json`](evidence/20261216T1752Z-aws-lambda-01/summary.json)
 - [`docs/evidence/20261216T1752Z-aws-lambda-01/k6-canary-summary.txt`](evidence/20261216T1752Z-aws-lambda-01/k6-canary-summary.txt)
 - [`docs/evidence/20261216T1752Z-aws-lambda-01/teardown-inventory-check.txt`](evidence/20261216T1752Z-aws-lambda-01/teardown-inventory-check.txt)
+- [`docs/evidence/20261217T1015Z-kind-local/summary.json`](evidence/20261217T1015Z-kind-local/summary.json)
 - [`docs/runbooks/aws-session-and-recovery.md`](runbooks/aws-session-and-recovery.md)

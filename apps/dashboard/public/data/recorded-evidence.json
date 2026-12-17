@@ -49,10 +49,10 @@
     "anonymous_test_status": 401,
     "cognito_mfa_verified": true,
     "teardown_verified_utc": "2026-12-16T18:22:44Z",
-    "remaining_credits_usd": 140,
+    "remaining_credits_usd": 139.98,
     "evidence_repo_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/tree/main/docs/evidence/20261216T1752Z-aws-lambda-01",
     "postmortem_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/postmortems/2026-12-16-canary-checkout-500.md",
     "finops_url": "https://github.com/MawinSkalet/LiveOps-Sandbox/blob/main/docs/finops-report.md"
   },
-  "notes": "Verified Phase 1D AWS Lambda canary (400 stable / 46 candidate), controlled HTTP 500 -> 2.993s alias rollback, and clean teardown (0 active session resources; FREE/ACTIVE plan with $140 USD remaining credits; THB 0 cash charged)."
+  "notes": "Verified Phase 1D AWS Lambda canary (400 stable / 46 candidate), controlled HTTP 500 -> 2.993s alias rollback, and clean teardown (0 active demo01 resources; Phase 3 audit 2026-12-17T10:30Z: FREE/ACTIVE plan, $139.983695 USD remaining credits, $0.016305 USD pre-credit delta, Cost Explorer $0 USD, THB 0 cash charged)."
 }

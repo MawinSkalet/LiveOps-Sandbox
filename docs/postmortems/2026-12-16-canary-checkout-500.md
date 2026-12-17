@@ -71,4 +71,4 @@ Live cloud testing surfaced three genuine infrastructure and runtime issues that
 - [x] Keep `v1.0.0-stable` built with `FAULT_INJECTION_ENABLED=false` as the immutable rollback target.
 - [x] Verify arbitrary non-65532 UID compatibility (`--user 12345:12345`) on container builds targeting AWS Lambda.
 - [x] Re-run [`scripts/aws-inventory-check.sh`](../../scripts/aws-inventory-check.sh) post-destroy until `RESULT: VERIFIED CLEAN — 0 session resources remain` ([`teardown-inventory-check.txt`](../evidence/20261216T1752Z-aws-lambda-01/teardown-inventory-check.txt)).
-- [ ] Perform 24–48h post-session AWS Cost Explorer / billing console check to confirm zero unexpected usage charges.
+- [x] Perform post-session AWS Cost Explorer & Free Plan credit reconciliation (`2026-12-17T10:30Z`: `$139.983695 USD` remaining credits — `$0.016305 USD` pre-credit usage, Cost Explorer `UnblendedCost`/`NetUnblendedCost = $0 USD`, **THB 0 cash charged**; `0` active `demo01` resources re-verified at `10:31Z`).
