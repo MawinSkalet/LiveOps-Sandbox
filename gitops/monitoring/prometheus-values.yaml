@@ -1,0 +1,26 @@
+# Lightweight Prometheus + kube-state-metrics values for local kind (3.5 GB Docker VM).
+alertmanager:
+  enabled: false
+
+prometheus-pushgateway:
+  enabled: false
+
+prometheus-node-exporter:
+  enabled: false
+
+kube-state-metrics:
+  enabled: true
+
+server:
+  persistentVolume:
+    enabled: false
+  retention: "2h"
+  global:
+    scrape_interval: 15s
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi

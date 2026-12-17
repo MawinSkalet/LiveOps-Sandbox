@@ -1,0 +1,122 @@
+name: AWS EKS Arena Teardown (Independent)
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: "Lowercase EKS session ID to destroy and audit (e.g. arena01)"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: aws-eks-arena-${{ inputs.session_id }}
+  cancel-in-progress: false
+
+jobs:
+  teardown-eks-arena:
+    name: Destroy EKS Arena & Verify Zero Leftovers
+    runs-on: ubuntu-latest
+    environment: aws-session-ap-southeast-2
+    env:
+      AWS_REGION: ap-southeast-2
+      AWS_STS_REGIONAL_ENDPOINTS: regional
+      SESSION_ID: ${{ inputs.session_id }}
+    steps:
+      - name: Validate session_id
+        run: |
+          if ! [[ "${SESSION_ID}" =~ ^[a-z0-9-]{4,32}$ ]]; then
+            echo "ERROR: session_id must match ^[a-z0-9-]{4,32}$"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure short-lived AWS teardown credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TEARDOWN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: liveops-eks-teardown-${{ inputs.session_id }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Initialize Terraform backend and destroy 02-eks-arena
+        working-directory: infra/02-eks-arena
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="key=liveops-sandbox/02-eks-arena/${SESSION_ID}.tfstate" \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="encrypt=true"
+
+          terraform destroy -auto-approve \
+            -var="aws_region=${AWS_REGION}" \
+            -var="session_id=${SESSION_ID}" \
+            -var="expires_at_utc=2099-01-01T00:00:00Z"
+
+      - name: Verify zero remaining EKS arena compute, storage, and network resources
+        run: |
+          set -euo pipefail
+          LEFTOVERS=0
+
+          CLUSTERS=$(aws eks list-clusters --region "${AWS_REGION}" --query "clusters[?contains(@, '${SESSION_ID}') && starts_with(@, 'liveops-eks-')]" --output text || true)
+          if [ -n "${CLUSTERS}" ] && [ "${CLUSTERS}" != "None" ]; then
+            echo "LEFTOVER [EKS Cluster]: ${CLUSTERS}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [EKS Cluster]: 0 clusters for ${SESSION_ID}"
+          fi
+
+          INSTANCES=$(aws ec2 describe-instances --region "${AWS_REGION}" --filters "Name=tag:SessionId,Values=${SESSION_ID}" "Name=tag:Layer,Values=02-eks-arena" "Name=instance-state-name,Values=pending,running,stopping,stopped" --query 'Reservations[].Instances[].InstanceId' --output text || true)
+          if [ -n "${INSTANCES}" ] && [ "${INSTANCES}" != "None" ]; then
+            echo "LEFTOVER [EC2 Instances]: ${INSTANCES}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [EC2 Instances]: 0 instances for ${SESSION_ID}"
+          fi
+
+          VOLUMES=$(aws ec2 describe-volumes --region "${AWS_REGION}" --filters "Name=tag:SessionId,Values=${SESSION_ID}" "Name=tag:Layer,Values=02-eks-arena" --query 'Volumes[].VolumeId' --output text || true)
+          if [ -n "${VOLUMES}" ] && [ "${VOLUMES}" != "None" ]; then
+            echo "LEFTOVER [EBS Volumes]: ${VOLUMES}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [EBS Volumes]: 0 volumes for ${SESSION_ID}"
+          fi
+
+          NATS=$(aws ec2 describe-nat-gateways --region "${AWS_REGION}" --filter "Name=tag:SessionId,Values=${SESSION_ID}" "Name=state,Values=pending,available,deleting" --query 'NatGateways[].NatGatewayId' --output text || true)
+          if [ -n "${NATS}" ] && [ "${NATS}" != "None" ]; then
+            echo "LEFTOVER [NAT Gateways]: ${NATS}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [NAT Gateways]: 0 NAT gateways for ${SESSION_ID}"
+          fi
+
+          ELBS=$(aws elbv2 describe-load-balancers --region "${AWS_REGION}" --query "LoadBalancers[?contains(LoadBalancerName, '${SESSION_ID}')].LoadBalancerArn" --output text 2>/dev/null || true)
+          if [ -n "${ELBS}" ] && [ "${ELBS}" != "None" ]; then
+            echo "LEFTOVER [ELB/ALB]: ${ELBS}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [ELB/ALB]: 0 load balancers for ${SESSION_ID}"
+          fi
+
+          VPCS=$(aws ec2 describe-vpcs --region "${AWS_REGION}" --filters "Name=tag:SessionId,Values=${SESSION_ID}" "Name=tag:Layer,Values=02-eks-arena" --query 'Vpcs[].VpcId' --output text || true)
+          if [ -n "${VPCS}" ] && [ "${VPCS}" != "None" ]; then
+            echo "LEFTOVER [VPC]: ${VPCS}"
+            LEFTOVERS=$((LEFTOVERS + 1))
+          else
+            echo "OK [VPC]: 0 VPCs for ${SESSION_ID}"
+          fi
+
+          if [ "${LEFTOVERS}" -gt 0 ]; then
+            echo "FAILED: ${LEFTOVERS} EKS arena resource category/categories remain."
+            exit 1
+          fi
+          echo "RESULT: VERIFIED CLEAN — 0 EKS arena resources remain for SessionId=${SESSION_ID}."

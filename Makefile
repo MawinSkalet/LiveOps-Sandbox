@@ -92,6 +92,7 @@ test-control:
 tf-validate:
 	terraform -chdir=infra/00-bootstrap fmt -check -recursive && terraform -chdir=infra/00-bootstrap init -backend=false -input=false && terraform -chdir=infra/00-bootstrap validate
 	terraform -chdir=infra/01-foundation fmt -check -recursive && terraform -chdir=infra/01-foundation init -backend=false -input=false && terraform -chdir=infra/01-foundation validate
+	terraform -chdir=infra/02-eks-arena fmt -check -recursive && terraform -chdir=infra/02-eks-arena init -backend=false -input=false && terraform -chdir=infra/02-eks-arena validate
 
 local-up:
 	GIT_COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo dev-local) docker compose -f docker-compose.local.yml up --build -d

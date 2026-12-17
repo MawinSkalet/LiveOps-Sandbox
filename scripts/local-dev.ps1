@@ -77,7 +77,7 @@ switch ($Action) {
         exit $LASTEXITCODE
     }
     'tf-validate' {
-        $roots = @('infra\00-bootstrap', 'infra\01-foundation')
+        $roots = @('infra\00-bootstrap', 'infra\01-foundation', 'infra\02-eks-arena')
         foreach ($rel in $roots) {
             $dir = Join-Path $RepoRoot $rel
             Write-Output "Checking Terraform root: $rel"

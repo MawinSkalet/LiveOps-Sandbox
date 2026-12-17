@@ -1,0 +1,43 @@
+replicaCount: 2
+
+image:
+  repository: liveops-demo-api
+  tag: v1.0.0-stable
+  digest: ""
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: ""
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+
+env:
+  PORT: "8080"
+  RUNTIME_ENV: "kind-local"
+  CORS_ALLOWED_ORIGIN: "*"
+  OPERATOR_TEST_HEADER: "X-LiveOps-Fault-Mode"
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 150m
+    memory: 128Mi
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50
+  scaleUpStabilizationSeconds: 0
+  scaleDownStabilizationSeconds: 60
+
+pdb:
+  enabled: true
+  minAvailable: 1

@@ -1,0 +1,20 @@
+# Values override for optional Phase 2B ephemeral EKS sessions (pin immutable ECR digest before deploying).
+image:
+  repository: REPLACE_WITH_ECR_REPOSITORY_URL
+  tag: v1.0.0-stable
+  # Pin verified Phase 1D digest before syncing to EKS, e.g.:
+  # digest: "sha256:d0f581da4a2371a60b4381f0a028be966f46cc748c042b7adb6d4f208bcf9d34"
+  digest: ""
+  pullPolicy: Always
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  nodePort: null
+
+env:
+  PORT: "8080"
+  RUNTIME_ENV: "eks-ap-southeast-2"
+  CORS_ALLOWED_ORIGIN: "http://localhost:5173"
+  OPERATOR_TEST_HEADER: "X-LiveOps-Fault-Mode"
